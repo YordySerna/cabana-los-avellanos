@@ -1,11 +1,20 @@
 /* ══════════════════════════════════════════════════════════════════
-   CABAÑA Y VIVERO LOS AVELLANOS — site.js (v2)
+   CABAÑA Y VIVERO LOS AVELLANOS — site.js (v3)
    ──────────────────────────────────────────────────────────────────
-   Lenis (scroll con inercia) + GSAP/ScrollTrigger + niebla en canvas.
+   Sin librerías. JavaScript clásico, patrón IIFE, ningún import.
 
-   Todo el archivo asume que las librerías PUEDEN no estar: si el CDN
-   falla, `hayGsap` y `hayLenis` quedan en false y la página cae a
-   IntersectionObserver + scroll nativo. Nada queda invisible nunca.
+   La v2 cargaba GSAP + ScrollTrigger + Lenis desde un CDN y decía
+   tolerar su ausencia. No la toleraba: los estados ocultos vivían en
+   el CSS sin condición, así que si las librerías no llegaban, los 36
+   elementos con [data-rev] se quedaban en opacity:0 con blur(7px) y
+   el sitio entero se veía borroso y vacío. Eso es lo que se arregló.
+
+   Ahora el reparto es:
+     · el CSS declara CÓMO se ve y cuánto dura cada transición,
+       y esconde sólo bajo la clase .js;
+     · este archivo decide CUÁNDO, poniendo clases;
+     · si este archivo no corre, un temporizador en el <head> quita
+       .js a los 2,5 s y la página se ve completa, sólo que quieta.
    ══════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
@@ -20,10 +29,41 @@
   const $$ = (s, c) => Array.from((c || document).querySelectorAll(s));
 
   const quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const hayGsap  = typeof window.gsap !== 'undefined' && typeof window.ScrollTrigger !== 'undefined';
-  const hayLenis = typeof window.Lenis !== 'undefined';
 
-  if (hayGsap) gsap.registerPlugin(ScrollTrigger);
+  /* Señal de vida para el script del <head>: mientras no exista, un
+     temporizador de 2,5 s quita la clase .js y destapa todo. Se pone
+     acá arriba, apenas el IIFE arranca, y no al final: si algo revienta
+     más abajo, igual queremos que la página se vea. */
+  window.__avellanosVivo = true;
+
+  /* Un solo observador para todo lo que se revela una vez. Antes esto
+     lo hacía ScrollTrigger; son 15 líneas y no 60 KB de CDN.
+     `once` de verdad: al disparar deja de observar. */
+  const obsRevelar = new IntersectionObserver((entradas, obs) => {
+    entradas.forEach(e => {
+      if (!e.isIntersecting) return;
+      e.target.classList.add('is-on');
+      obs.unobserve(e.target);
+    });
+  }, { rootMargin: '0px 0px -12% 0px', threshold: 0 });
+
+  /* Observa `objetivo`, pero la clase la recibe `marcar`.
+     Existe por la trampa del clip-path: un elemento recortado a área
+     cero nunca "entra" en pantalla, así que jamás dispararía si se
+     observara a sí mismo. En esos casos se observa al padre. */
+  function revelar(marcar, objetivo) {
+    if (!marcar) return;
+    const disparador = objetivo || marcar;
+    if (disparador === marcar) { obsRevelar.observe(marcar); return; }
+    const obs = new IntersectionObserver((ent, o) => {
+      ent.forEach(e => {
+        if (!e.isIntersecting) return;
+        marcar.classList.add('is-on');
+        o.disconnect();
+      });
+    }, { rootMargin: '0px 0px -12% 0px', threshold: 0 });
+    obs.observe(disparador);
+  }
 
 
   /* ═══════════════════════════════════════════════════════════════
@@ -193,39 +233,30 @@
 
 
   /* ═══════════════════════════════════════════════════════════════
-     5 · PLAN B — sin GSAP no puede quedar nada escondido
+     5 · PLAN B
+     Acá había una función destaparTodo() que recorría el DOM poniendo
+     estilos en línea para deshacer los estados ocultos. Ya no hace
+     falta y por eso se fue: los estados ocultos ahora cuelgan de la
+     clase .js, así que "destapar todo" es quitar una clase del <html>,
+     y de eso se encarga el temporizador del <head>.
+
+     La diferencia no es de elegancia. La función anterior sólo corría
+     si el IIFE llegaba hasta ella; si algo reventaba antes, no había
+     rescate. El temporizador vive fuera de este archivo y no depende
+     de que nada de acá funcione.
      ═══════════════════════════════════════════════════════════════ */
-  function destaparTodo() {
-    $$('[data-rev]').forEach(e => { e.style.opacity=1; e.style.transform='none'; e.style.filter='none'; });
-    $$('[data-revela]').forEach(e => { e.style.clipPath='none'; });
-    $$('.linea>span,.pal>span').forEach(e => { e.style.transform='none'; });
-    $$('.hero__ojo,.hero__bajada,.hero__acciones,.hero__baja').forEach(e => { e.style.opacity=1; e.style.transform='none'; });
-    const l = $('.hero__ojo-linea'); if (l) l.style.transform='scaleX(1)';
-    const m = $('.media--hero'); if (m) m.style.clipPath='none';
-  }
 
 
   /* ═══════════════════════════════════════════════════════════════
-     6 · LENIS — scroll con inercia, sincronizado con ScrollTrigger
-     El orden importa: Lenis avisa a ScrollTrigger en cada scroll, y
-     el ticker de GSAP es quien mueve a Lenis. Así ambos comparten un
-     único requestAnimationFrame y no compiten.
+     6 · SCROLL
+     Acá vivía Lenis con su rAF propio sincronizado con el ticker de
+     GSAP. Se usaba para una sola cosa visible —que los saltos de ancla
+     tuvieran inercia— y para eso alcanza `scroll-behavior:smooth` en
+     el CSS, que además respeta solo la preferencia del sistema.
+
+     `scroll-margin-top` en las secciones (ya estaba en la hoja) es lo
+     que evita que el nav fijo tape el título al aterrizar.
      ═══════════════════════════════════════════════════════════════ */
-  let lenis = null;
-  if (hayLenis && !quieto) {
-    lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.95, smoothWheel: true, autoRaf: false });
-
-    if (hayGsap) {
-      lenis.on('scroll', ScrollTrigger.update);
-      gsap.ticker.add(t => lenis.raf(t * 1000));
-      gsap.ticker.lagSmoothing(0);
-    } else {
-      const raf = t => { lenis.raf(t); requestAnimationFrame(raf); };
-      requestAnimationFrame(raf);
-    }
-  }
-
-  // Los anclas pasan por Lenis para que el salto también tenga inercia
   $$('a[href^="#"]').forEach(a => {
     a.addEventListener('click', e => {
       const id = a.getAttribute('href');
@@ -234,19 +265,18 @@
       if (!destino) return;
       e.preventDefault();
       if (menuAbierto) alternarMenu(false);
-      if (lenis) lenis.scrollTo(destino, { offset: -10, duration: 1.35 });
-      else destino.scrollIntoView({ behavior: quieto ? 'auto' : 'smooth' });
+      destino.scrollIntoView({ behavior: quieto ? 'auto' : 'smooth', block: 'start' });
     });
   });
 
 
   /* ═══════════════════════════════════════════════════════════════
      6.b · LA CASA — estado de la foto fijada
-     Tiene que declararse ANTES del bloque de animaciones: los
-     ScrollTrigger de la sección 7 llaman a mostrarFoto() ya durante
-     el refresh inicial, y si el const viviera más abajo reventaría
-     con "Cannot access before initialization" — abortando el IIFE
-     entero y dejando sin arrancar nav, galería, calendario y forma.
+     Tiene que declararse ANTES del bloque de animaciones: el
+     IntersectionObserver de la sección 7 puede llamar a mostrarFoto()
+     apenas se registra, y si el const viviera más abajo reventaría con
+     "Cannot access before initialization" — abortando el IIFE entero y
+     dejando sin arrancar nav, galería, calendario y formulario.
      ═══════════════════════════════════════════════════════════════ */
   const casaFoto = $('#casaFoto');
   const casaPie = $('#casaPie');
@@ -265,151 +295,91 @@
   /* ═══════════════════════════════════════════════════════════════
      7 · ANIMACIONES DE SCROLL
      ═══════════════════════════════════════════════════════════════ */
-  if (quieto || !hayGsap) {
-    destaparTodo();
-  } else {
+  /* El JS decide CUÁNDO; el CÓMO (duración, curva, escalonado) está
+     todo en el CSS. Por eso acá abajo no hay un solo número de tiempo.
 
-    /* — 7.a Revelados por bloque — */
-    $$('[data-rev]').forEach(el => {
-      gsap.to(el, {
-        opacity: 1, y: 0, filter: 'blur(0px)',
-        duration: 1.1, ease: 'expo.out',
-        scrollTrigger: { trigger: el, start: 'top 88%', once: true }
-      });
-    });
+     Nada de esto necesita recalcularse al cambiar de tamaño ni al
+     llegar las webfonts: IntersectionObserver mide en vivo. Con
+     ScrollTrigger había que llamar a refresh() en tres momentos
+     distintos porque congelaba las posiciones al crear los triggers, y
+     si medía antes de que cargara la tipografía los disparos quedaban
+     corridos. Ese problema deja de existir. */
 
-    /* — 7.b Títulos por líneas —
-         OJO: va con fromTo y no con to. El CSS deja las líneas en
-         translate3d(0,110%,0), pero getComputedStyle devuelve una
-         matriz con los píxeles YA resueltos, así que GSAP leería
-         y:82px y no yPercent:110 — animar a yPercent:0 no movería
-         nada. Declarando el origen explícito queda a prueba de
-         cualquier tamaño de fuente. */
-    $$('[data-lineas]').forEach(el => {
-      gsap.fromTo($$('.linea>span', el), { yPercent: 110, y: 0 }, {
-        yPercent: 0, y: 0, duration: 1.25, ease: 'expo.out', stagger: 0.09,
-        scrollTrigger: { trigger: el, start: 'top 85%', once: true }
-      });
-    });
+  /* — 7.a Revelados por bloque — */
+  $$('[data-rev]').forEach(el => revelar(el));
 
-    /* — 7.c Párrafos palabra por palabra, enganchados al scroll.
-         `scrub` hace que las palabras avancen con la rueda: el texto
-         se "escribe" mientras uno baja, no de golpe.
-         Mismo motivo que arriba para usar fromTo. */
-    $$('[data-split]').forEach(el => {
-      gsap.fromTo($$('.pal>span', el), { yPercent: 105, y: 0 }, {
-        yPercent: 0, y: 0, ease: 'none', stagger: 0.06,
-        scrollTrigger: { trigger: el, start: 'top 90%', end: 'top 45%', scrub: 0.6 }
-      });
-    });
+  /* — 7.b y 7.c Títulos por línea y párrafos por palabra —
+       La clase se pone en el contenedor y el CSS escalona a los hijos
+       con transition-delay. */
+  $$('[data-lineas],[data-split]').forEach(el => revelar(el));
 
-    /* — 7.d Máscara que descubre la foto desde abajo — */
-    $$('[data-revela]').forEach(el => {
-      gsap.to(el, {
-        clipPath: 'inset(0% 0% 0% 0%)', duration: 1.6, ease: 'expo.out',
-        scrollTrigger: { trigger: el, start: 'top 82%', once: true }
-      });
-    });
+  /* — 7.d Fotos que se descubren desde abajo —
+       El disparador es la sección que las contiene, nunca la figura:
+       con clip-path a área cero la figura no entra jamás en pantalla
+       y se quedaría escondida para siempre. */
+  $$('[data-revela]').forEach(el => revelar(el, el.closest('section')));
 
-    /* — 7.e Parallax multi-capa.
-         Se excluye el hero: su figura lleva clip-path y moverla
-         destaparía los bordes del recorte. */
-    $$('[data-parallax]').forEach(el => {
-      if (el.classList.contains('media--hero')) return;
-      const f = parseFloat(el.dataset.parallax) || 0.1;
-      gsap.fromTo(el, { yPercent: -f * 50 }, {
-        yPercent: f * 50, ease: 'none',
-        scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true }
-      });
-    });
-
-    /* — 7.f HERO: ken burns lento.
-         El zoom va en `scale` como propiedad independiente, no dentro
-         de transform: así no choca con nada más que toque la foto. */
-    const heroFoto = $('.media--hero .media__capa');
-    if (heroFoto) {
-      gsap.fromTo(heroFoto, { scale: 1.04 }, {
-        scale: 1.16, duration: 24, ease: 'sine.inOut', yoyo: true, repeat: -1
-      });
-    }
-    // El texto del hero se va antes que la foto: da sensación de capas
-    gsap.to('.hero__type', {
-      yPercent: -14, opacity: 0, ease: 'none',
-      scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom 30%', scrub: true }
-    });
-
-    // Parallax interno de la banda: las capas se mueven DENTRO del marco,
-    // así la foto no viaja pegada al bloque y gana profundidad.
-    gsap.fromTo('.media--banda .media__capa', { yPercent: -8 }, {
-      yPercent: 8, ease: 'none',
-      scrollTrigger: { trigger: '.banda', start: 'top bottom', end: 'bottom top', scrub: true }
-    });
-
-    /* — 7.h LA CASA: la foto fijada sigue al bloque que estás leyendo — */
-    $$('.detalle').forEach(d => {
-      ScrollTrigger.create({
-        trigger: d, start: 'top 62%', end: 'bottom 45%',
-        onToggle: self => { if (self.isActive) mostrarFoto(d.dataset.foto, d); }
-      });
-    });
-
-    /* — 7.i RECALCULAR MEDIDAS —
-         Crítico: ScrollTrigger congela las posiciones de disparo en el
-         momento en que se crean los triggers. Si eso ocurre antes de
-         que lleguen las webfonts, mide con la serif de respaldo; al
-         entrar Fraunces las alturas cambian y TODOS los disparadores
-         quedan corridos (llegaron a dar starts negativos).
-         Por eso se refresca cuando las fuentes están listas y otra vez
-         al 'load', que cubre imágenes y el resto de recursos. */
-    ScrollTrigger.refresh();
-
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(() => ScrollTrigger.refresh());
-    }
-    window.addEventListener('load', () => ScrollTrigger.refresh());
-
-    // Al rotar el móvil o cambiar el alto de la barra del navegador
-    let remedir;
-    window.addEventListener('resize', () => {
-      clearTimeout(remedir);
-      remedir = setTimeout(() => ScrollTrigger.refresh(), 200);
-    });
+  /* — 7.e Hero: el texto se va antes que la foto —
+       Un solo listener de scroll, con el trabajo dentro de un rAF para
+       no tocar el layout en cada evento. Es lo único que quedó atado
+       al scroll; el resto son transiciones que el compositor maneja. */
+  const heroType = $('.hero__type');
+  const heroSec  = $('.hero');
+  if (heroType && heroSec && !quieto) {
+    let pedido = false;
+    const pintarHero = () => {
+      pedido = false;
+      const alto = heroSec.offsetHeight || 1;
+      const p = Math.min(1, Math.max(0, window.scrollY / alto));
+      heroType.style.transform = `translate3d(0,${-p * 14}%,0)`;
+      heroType.style.opacity = String(1 - p * 1.15);
+    };
+    window.addEventListener('scroll', () => {
+      if (pedido) return;
+      pedido = true;
+      requestAnimationFrame(pintarHero);
+    }, { passive: true });
+    pintarHero();
   }
+
+  /* — 7.f LA CASA: la foto fijada sigue al bloque que se está leyendo —
+       La franja de disparo es una banda al centro de la pantalla: el
+       detalle "activo" es el que está siendo leído, no el que asoma. */
+  const obsDetalle = new IntersectionObserver(entradas => {
+    entradas.forEach(e => {
+      if (e.isIntersecting) mostrarFoto(e.target.dataset.foto, e.target);
+    });
+  }, { rootMargin: '-38% 0px -45% 0px', threshold: 0 });
+
+  $$('.detalle').forEach(d => obsDetalle.observe(d));
 
 
   /* ═══════════════════════════════════════════════════════════════
      8 · ENTRADA — preloader y hero
      ═══════════════════════════════════════════════════════════════ */
+  /* Toda la coreografía de entrada es una sola clase: .entrado sobre
+     la sección. El CSS tiene los delays que escalonan foto, ojo,
+     título, bajada, botones y la flecha. Antes esto era una línea de
+     tiempo de GSAP con nueve pasos y offsets negativos a mano.
+
+     El telón se saca SIEMPRE, pase lo que pase con la foto. Era el
+     riesgo más caro del archivo: un preloader opaco a pantalla
+     completa que dependía de que una promesa se resolviera. */
   const preloader = $('#preloader');
+  const heroSeccion = $('.hero');
 
   function entrar() {
-    if (!hayGsap || quieto) { destaparTodo(); if (preloader) preloader.remove(); return; }
-
-    const tl = gsap.timeline();
-
-    if (preloader) {
-      tl.to(preloader, {
-        opacity: 0, filter: 'blur(14px)', scale: 1.06,
-        duration: .9, ease: 'expo.inOut',
-        onComplete: () => preloader.remove()
-      });
-    }
-    // La foto se descubre desde abajo, no aparece por opacidad
-    tl.to('.media--hero', { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.5, ease: 'expo.inOut' }, '-=0.5')
-      .to('.hero__ojo', { opacity: 1, y: 0, duration: .9, ease: 'expo.out' }, '-=1.1')
-      .to('.hero__ojo-linea', { scaleX: 1, duration: 1, ease: 'expo.out' }, '<')
-      // fromTo por el mismo motivo que en 7.b: el 110% del CSS llega
-      // a GSAP como píxeles, no como porcentaje.
-      .fromTo('.hero__titulo .linea>span', { yPercent: 110, y: 0 },
-              { yPercent: 0, y: 0, duration: 1.3, ease: 'expo.out', stagger: .1 }, '-=0.85')
-      .to('.hero__bajada', { opacity: 1, y: 0, duration: 1, ease: 'expo.out' }, '-=0.75')
-      .to('.hero__acciones', { opacity: 1, y: 0, duration: 1, ease: 'expo.out' }, '-=0.8')
-      .to('.hero__baja', { opacity: 1, duration: .8 }, '-=0.6');
+    if (heroSeccion) heroSeccion.classList.add('entrado');
+    if (!preloader) return;
+    preloader.classList.add('fuera');
+    // remove() al terminar el fundido; el timeout es por si el
+    // transitionend no llega (pestaña en segundo plano, por ejemplo)
+    preloader.addEventListener('transitionend', () => preloader.remove(), { once: true });
+    setTimeout(() => { if (preloader.isConnected) preloader.remove(); }, 1400);
   }
 
   if (quieto) {
-    if (preloader) preloader.remove();
-    destaparTodo();
+    entrar();
   } else {
     const foto = $('.media--hero .media__capa');
     const cargada = new Promise(res => {
@@ -417,6 +387,8 @@
       foto.addEventListener('load', res, { once:true });
       foto.addEventListener('error', res, { once:true });
     });
+    // La carrera contra el reloj es lo que garantiza que la entrada
+    // ocurra aunque la foto no llegue nunca.
     Promise.race([cargada, new Promise(r => setTimeout(r, 1600))])
            .then(() => setTimeout(entrar, 320));
   }
@@ -437,8 +409,7 @@
     ultimoY = y;
   }
 
-  if (lenis) lenis.on('scroll', ({ scroll }) => pintarNav(scroll));
-  else {
+  {
     let tick = false;
     window.addEventListener('scroll', () => {
       if (tick) return; tick = true;
@@ -451,8 +422,9 @@
     burger.classList.toggle('abierto', abrir);
     burger.setAttribute('aria-expanded', String(abrir));
     burger.setAttribute('aria-label', abrir ? 'Cerrar menú' : 'Abrir menú');
+    // body.bloqueado (overflow:hidden) es lo que congela el fondo.
+    // Antes además había que parar Lenis, que llevaba su propio scroll.
     document.body.classList.toggle('bloqueado', abrir);
-    if (lenis) abrir ? lenis.stop() : lenis.start();
 
     if (abrir) {
       menu.hidden = false;
@@ -504,7 +476,10 @@
       scrollIni = pista.scrollLeft;
       pista.classList.add('arrastrando');
       pista.setPointerCapture(e.pointerId);
-      if (hayGsap) gsap.killTweensOf(pista);
+      // Corta cualquier deslizamiento suave en curso: si el dedo vuelve
+      // a tocar, manda el dedo. scrollTo con 'auto' a la posición actual
+      // cancela el smooth scroll que estuviera corriendo.
+      pista.scrollTo({ left: pista.scrollLeft, behavior: 'auto' });
     });
 
     pista.addEventListener('pointermove', e => {
@@ -526,11 +501,13 @@
       pista.classList.remove('arrastrando');
       try { pista.releasePointerCapture(e.pointerId); } catch (_) {}
 
-      // Inercia: se proyecta el desplazamiento y se frena con power2.out
-      if (hayGsap && Math.abs(velocidad) > 0.1) {
+      // Inercia: se proyecta el desplazamiento y el navegador lo frena.
+      // Con GSAP esto era un tween a scrollLeft; scrollTo con behavior
+      // 'smooth' hace lo mismo y ya trae su propia curva de frenado.
+      if (Math.abs(velocidad) > 0.1) {
         const max = pista.scrollWidth - pista.clientWidth;
         const destino = Math.max(0, Math.min(max, pista.scrollLeft - velocidad * 220));
-        gsap.to(pista, { scrollLeft: destino, duration: 1.1, ease: 'power2.out' });
+        pista.scrollTo({ left: destino, behavior: quieto ? 'auto' : 'smooth' });
       }
     };
     pista.addEventListener('pointerup', soltar);
@@ -545,8 +522,8 @@
 
   /* ═══════════════════════════════════════════════════════════════
      11 · LA CASA — interacción
-     El estado y mostrarFoto() viven más arriba (sección 6.b): los
-     ScrollTrigger de la sección 7 los invocan durante el refresh.
+     El estado y mostrarFoto() viven más arriba (sección 6.b): el
+     observador de la sección 7 los invoca al entrar cada detalle.
      ═══════════════════════════════════════════════════════════════ */
 
   // Con mouse y con teclado, además del scroll
@@ -737,8 +714,7 @@
       }
       if (!entrada) {
         const cal = $('#cal');
-        if (lenis) lenis.scrollTo(cal, { offset:-80 });
-        else cal.scrollIntoView({ behavior: quieto ? 'auto':'smooth', block:'center' });
+        cal.scrollIntoView({ behavior: quieto ? 'auto':'smooth', block:'center' });
         return avisar('Elige al menos el día de llegada en el calendario.', 'alerta');
       }
       if (salida && noches() < CONFIG.minNoches) {
@@ -784,13 +760,11 @@
     lb.hidden = false; void lb.offsetWidth;
     lb.classList.add('abierto');
     document.body.classList.add('bloqueado');
-    if (lenis) lenis.stop();
     pintarLb(); $('#lbCerrar').focus();
   }
   function cerrarLb() {
     lb.classList.remove('abierto');
     document.body.classList.remove('bloqueado');
-    if (lenis) lenis.start();
     setTimeout(() => { lb.hidden = true; }, 500);
     if (focoPrevio) focoPrevio.focus();
   }

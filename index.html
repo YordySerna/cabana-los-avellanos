@@ -17,22 +17,26 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=Karla:ital,wght@0,300..600;1,300..500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Karla:ital,wght@0,300..600;1,300..500&display=swap">
 
 <link rel="preload" as="image" href="assets/img/cabana-primavera.jpg" fetchpriority="high">
 
 <link rel="stylesheet" href="assets/css/lqip.css">
 <link rel="stylesheet" href="assets/css/site.css">
 
-<!-- Sin JS: se apaga el preloader y todo el contenido queda visible. -->
-<noscript>
-  <style>
-    .preloader,.niebla{display:none !important}
-    [data-rev],[data-split],.hero__type>*{opacity:1 !important;transform:none !important;filter:none !important;clip-path:none !important}
-    .media--lugar,.casa__foto,.toma{animation:none !important}
-    .galeria__pista{overflow-x:auto}
-  </style>
-</noscript>
+<!-- Este script va acá arriba y SIN defer a propósito.
+     Todos los estados ocultos previos a animar cuelgan de .js en el CSS.
+     Si esta línea no corre (JS apagado), esos estados nunca se aplican y
+     la página se ve completa, sólo que quieta.
+     El temporizador es el seguro contra el otro caso: JS encendido pero
+     site.js que no llegó o reventó. A los 2,5 s sin señal de vida se quita
+     .js y el contenido aparece igual. Nunca se queda nada invisible. -->
+<script>
+  document.documentElement.classList.add('js');
+  setTimeout(function () {
+    if (!window.__avellanosVivo) document.documentElement.classList.remove('js');
+  }, 2500);
+</script>
 
 <script type="application/ld+json">
 {
@@ -54,8 +58,8 @@
      TELÓN + NIEBLA
      El color de fondo de toda la página vive en :root (--bg/--ink) y
      se interpola por CSS gracias a @property. Cada sección declara su
-     tema y ScrollTrigger cambia las variables: el corte entre claro y
-     oscuro es un cross-fade real, no un salto.
+     tema y un IntersectionObserver cambia las variables: el corte entre
+     claro y oscuro es un cross-fade real, no un salto.
      El canvas de niebla va encima del telón y debajo del contenido.
      ════════════════════════════════════════════════════════════════ -->
 <!-- La estrella se dibuja UNA vez y cada <use> la reaprovecha:
@@ -642,12 +646,14 @@
   </figure>
 </div>
 
-<!-- GSAP 3.13 (todos los plugins libres desde 2025) + Lenis.
-     Si el CDN falla, site.js detecta la ausencia y cae a
-     IntersectionObserver + scroll nativo sin romper nada. -->
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.11/dist/lenis.min.js" defer></script>
+<!-- Sin librerías. Las animaciones son IntersectionObserver + transiciones
+     CSS, escritas a mano en site.js.
+     Antes acá se cargaban GSAP + ScrollTrigger + Lenis desde un CDN. El
+     problema: los estados ocultos ([data-rev] en opacity:0 con blur(7px))
+     estaban en el CSS sin condición, así que si el CDN no llegaba —o
+     simplemente tardaba— la página entera se quedaba borrosa. Ahora esos
+     estados viven bajo .js y hay un temporizador que la quita si el script
+     no arrancó: sin JS, o con JS roto, todo se ve igual pero quieto. -->
 <script src="assets/js/site.js" defer></script>
 </body>
 </html>

@@ -59,7 +59,7 @@
   --trigo:#D8C9AE;
   --estrella:#D9A441;
 
-  --serif:"Fraunces",Georgia,"Times New Roman",serif;
+  --serif:"Cormorant Garamond",Georgia,"Times New Roman",serif;
   --sans:"Karla","Segoe UI",Helvetica,sans-serif;
 
   --t-display:clamp(2.9rem,8.5vw,7.6rem);
@@ -103,11 +103,11 @@ body{
 }
 body.bloqueado{overflow:hidden}
 
-/* Lenis: mientras el scroll suave está activo el navegador no debe
-   pelearse con él. Estas dos reglas son las que pide la librería. */
-html.lenis,html.lenis body{height:auto}
-.lenis.lenis-smooth{scroll-behavior:auto !important}
-.lenis.lenis-stopped{overflow:hidden}
+/* Scroll suave del navegador. Reemplaza a Lenis: hace lo mismo para lo
+   único que se usaba —los saltos de ancla— sin 20 KB ni un rAF propio.
+   Se respeta la preferencia del sistema. */
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto} }
 
 [hidden]{display:none !important}
 section[id]{scroll-margin-top:clamp(3.5rem,9vh,6rem)}
@@ -152,13 +152,15 @@ body::after{
 main,.pie,.nav,.menu{position:relative;z-index:2}
 
 /* ─── Tipografía ─────────────────────────────────────────────────── */
+/* Los títulos van en 400 y con tracking casi neutro. Cormorant tiene
+   ojo medio chico y trazo fino: apretarla como se apretaba a la
+   anterior la vuelve ilegible en pantalla. */
 .titular{
-  font-family:var(--serif);font-size:var(--t-h2);font-weight:300;
-  line-height:.98;letter-spacing:-.028em;
-  font-variation-settings:"SOFT" 40,"WONK" 1,"opsz" 120;
+  font-family:var(--serif);font-size:var(--t-h2);font-weight:400;
+  line-height:1.02;letter-spacing:-.008em;
 }
 .titular--sm{font-size:clamp(1.9rem,3.8vw,3.3rem)}
-.titular em{font-style:italic;font-variation-settings:"SOFT" 60,"WONK" 1}
+.titular em{font-style:italic;font-weight:300}
 
 .ojo{
   display:flex;align-items:center;gap:.85rem;
@@ -224,6 +226,41 @@ main,.pie,.nav,.menu{position:relative;z-index:2}
 }
 .media__velo{position:absolute;inset:0;pointer-events:none}
 
+/* ─── Las fotos que se disuelven ──────────────────────────────────
+   Hero, banda y lugar no son objetos sobre la página: son la página.
+   Se apagan contra el fondo por los costados en vez de terminar en un
+   canto recto. Como el borde deja de existir, estas tres NO llevan
+   marco ni sombra — un borde de 1px bajo una máscara se desvanece a
+   la mitad y se ve sucio.
+
+   El otro motivo es de resolución: las fotos miden ~680 px de origen.
+   Al no haber canto visible, el ojo no tiene contra qué medir la
+   nitidez y el escalado deja de notarse. */
+/* El degradado va escrito ACÁ y no en una variable de :root.
+   Motivo, que costó encontrarlo: una custom property que contiene
+   var(--fx) se resuelve en el elemento donde se DECLARA. Si el
+   degradado vive en :root, ahí --fx no existe, así que toma el valor
+   de respaldo y hereda ese resultado ya cocinado hacia abajo — el
+   --fx:15% del hero no cambiaba nada. Declarado en la regla que lo
+   usa, cada figura resuelve su propio --fx. */
+.media--hero,
+.media--banda,
+.media--lugar{
+  -webkit-mask-image:linear-gradient(to right,
+      transparent 0, #000 var(--fx), #000 calc(100% - var(--fx)), transparent 100%);
+          mask-image:linear-gradient(to right,
+      transparent 0, #000 var(--fx), #000 calc(100% - var(--fx)), transparent 100%);
+}
+.media--hero {--fx:15%}
+.media--banda{--fx:11%}
+.media--lugar{--fx:9%}
+
+/* En móvil el fundido se achica: con 380 px de ancho, un 15% por lado
+   se come casi un tercio de la foto. */
+@media (max-width:640px){
+  .media--hero,.media--banda,.media--lugar{--fx:7%}
+}
+
 /* El placeholder de 20px vive en su propia capa, dentro del recorte
    redondeado del marco. */
 [data-lqip]{position:relative}
@@ -235,19 +272,24 @@ main,.pie,.nav,.menu{position:relative;z-index:2}
 }
 .toma img{position:relative;z-index:1}
 
-[data-lqip] .media__capa,
-[data-lqip] > img{opacity:0;transition:opacity .9s var(--ease-suave)}
-[data-lqip] .media__capa.cargada,
-[data-lqip] > img.cargada{opacity:1}
-
-/* Revelado: la foto se descubre desde abajo */
-[data-revela]{clip-path:inset(0 0 100% 0)}
+/* El blur-up cuelga de .js: la clase .cargada la pone el script. Sin
+   script la foto real se muestra de una y el placeholder queda tapado
+   debajo. Antes esto no estaba condicionado, así que un site.js que no
+   arrancara dejaba visible sólo el placeholder borroso de 20px. */
+.js [data-lqip] .media__capa,
+.js [data-lqip] > img{opacity:0;transition:opacity .9s var(--ease-suave)}
+.js [data-lqip] .media__capa.cargada,
+.js [data-lqip] > img.cargada{opacity:1}
 
 
 /* ─── La tarjeta ─────────────────────────────────────────────────── */
-/* Se aplica a las fotos de contenido. El hero y la banda quedan a
-   sangre: son fondo estructural, no piezas sueltas sobre la página. */
-.media--lugar,
+/* Las fotos de la galería y la de "La casa" sí son objetos: se miran
+   de a una, tienen pie y se pueden abrir. Por eso conservan marco,
+   sombra y esquina redonda.
+   El sistema queda en dos registros y no se mezclan: lo estructural
+   (hero, banda, lugar) se disuelve contra el fondo; lo que es pieza
+   suelta va en tarjeta. Antes .media--lugar estaba acá y por eso
+   convivían un borde nítido y una foto que quería ser ambiente. */
 .casa__foto,
 .toma{
   border-radius:var(--r-foto);
@@ -261,7 +303,6 @@ main,.pie,.nav,.menu{position:relative;z-index:2}
   transition:scale .55s var(--ease), box-shadow .55s var(--ease), border-color .55s var(--ease);
 }
 
-.media--lugar:hover,
 .casa__foto:hover,
 .toma:hover{
   scale:1.02;
@@ -284,18 +325,77 @@ main,.pie,.nav,.menu{position:relative;z-index:2}
 .casa__foto{--fd:-1.5s}
 .media--lugar{--fd:-3.2s}
 
-/* ─── Revelados ──────────────────────────────────────────────────── */
-[data-rev]{opacity:0;transform:translate3d(0,28px,0);filter:blur(7px)}
+/* ══════════════════════════════════════════════════════════════════
+   REVELADOS
+   ──────────────────────────────────────────────────────────────────
+   Dos reglas de oro acá, las dos aprendidas a golpes:
+
+   1 · Todo estado oculto cuelga de .js. Si el script no corre, estas
+       reglas no existen y la página se ve entera, sólo que quieta.
+
+   2 · Ya no hay filter:blur() en el estado inicial. Antes el reposo
+       era opacity:0 + blur(7px), y como nada lo protegía, cualquier
+       revelado que no llegara a dispararse dejaba su foto borrosa
+       para siempre. El movimiento ahora es opacidad y desplazamiento,
+       que además son las dos únicas propiedades que el compositor
+       anima sin repintar.
+   ══════════════════════════════════════════════════════════════════ */
+[data-rev]{transition:opacity .95s var(--ease-suave), transform 1.15s var(--ease)}
+.js [data-rev]{opacity:0;transform:translate3d(0,28px,0)}
+.js [data-rev].is-on{opacity:1;transform:none}
+
+/* El recorte que descubre la foto desde abajo.
+   OJO con el disparador: un elemento con clip-path a área cero nunca
+   entra en pantalla para IntersectionObserver, así que si se observara
+   a sí mismo se quedaría escondido para siempre. En site.js se observa
+   la SECCIÓN que lo contiene, nunca el elemento recortado. */
+[data-revela]{transition:clip-path 1.5s var(--ease)}
+.js [data-revela]{clip-path:inset(0 0 100% 0)}
+.js [data-revela].is-on{clip-path:inset(0 0 0 0)}
+
+/* Títulos por líneas y párrafos por palabras. El overflow del padre
+   es la máscara: el hijo entra deslizándose desde abajo. */
 .linea{display:block;overflow:hidden;padding-bottom:.06em;margin-bottom:-.06em}
-.linea>span{display:block;transform:translate3d(0,110%,0)}
+.linea>span{display:block;transition:transform 1.25s var(--ease)}
+.js .linea>span{transform:translate3d(0,110%,0)}
+.js .is-on .linea>span,
+.js .linea.is-on>span{transform:none}
+
 .pal{display:inline-block;overflow:hidden;vertical-align:top}
-.pal>span{display:inline-block;transform:translate3d(0,105%,0)}
+.pal>span{display:inline-block;transition:transform 1s var(--ease)}
+.js .pal>span{transform:translate3d(0,105%,0)}
+.js .is-on .pal>span{transform:none}
+
+/* El escalonado. Cada hijo espera un pelo más que el anterior: es lo
+   que convierte tres líneas apareciendo juntas en una frase que se
+   escribe sola. Se hace con una variable y nth-child para no tener
+   que escribir un delay por elemento en el JS. */
+.linea:nth-child(1)>span,.pal:nth-child(1)>span{transition-delay:0s}
+.linea:nth-child(2)>span,.pal:nth-child(2)>span{transition-delay:.09s}
+.linea:nth-child(3)>span,.pal:nth-child(3)>span{transition-delay:.18s}
+.linea:nth-child(4)>span,.pal:nth-child(4)>span{transition-delay:.27s}
+.pal:nth-child(n+5)>span{transition-delay:calc(.045s * 5)}
+.pal:nth-child(n+9)>span{transition-delay:calc(.045s * 9)}
+.pal:nth-child(n+13)>span{transition-delay:calc(.045s * 13)}
+.pal:nth-child(n+17)>span{transition-delay:calc(.045s * 17)}
+
+/* La foto del lugar ya no es tarjeta, pero sigue respirando */
+.media--lugar{animation:flotar 7s ease-in-out infinite;animation-delay:-3.2s}
+
+/* El bloque de prefers-reduced-motion vive al final de la hoja, junto
+   al de print, para tener la última palabra sin recurrir a !important */
 
 /* ══════════ PRELOADER ══════════ */
-.preloader{
+/* Sólo existe si hay JS que lo pueda sacar. Es un telón opaco a
+   pantalla completa con z-index 500: si el script no llega a
+   retirarlo, el sitio entero queda detrás de él. */
+.preloader{display:none}
+.js .preloader{
   position:fixed;inset:0;z-index:500;background:#0B0F0A;
   display:grid;place-items:center;
+  transition:opacity .8s var(--ease-suave);
 }
+.js .preloader.fuera{opacity:0;pointer-events:none}
 .preloader__caja{text-align:center;color:#EFE9DC}
 .preloader__palabra{
   display:block;font-family:var(--serif);font-weight:300;font-style:italic;
@@ -421,26 +521,83 @@ main,.pie,.nav,.menu{position:relative;z-index:2}
   display:flex;align-items:center;gap:1rem;
   font-size:var(--t-mini);letter-spacing:.26em;text-transform:uppercase;
   color:var(--trigo);margin-bottom:clamp(1.5rem,3.5vh,2.6rem);
-  opacity:0;
+  transition:opacity .9s var(--ease-suave), transform .9s var(--ease);
 }
 .hero__ojo-linea{
   width:clamp(2rem,4vw,3.5rem);height:2px;background:var(--oxido);
-  transform:scaleX(0);transform-origin:0 50%;
+  transform-origin:0 50%;
+  transition:transform 1s var(--ease);
 }
+/* Cormorant Garamond es una romana de contraste alto: se sostiene sola
+   en tamaño grande y no necesita tracking negativo fuerte como la
+   anterior. El peso 400 en vez de 300 es por el fondo oscuro — la 300
+   se adelgaza tanto sobre negro que se lee gris. */
 .hero__titulo{
-  font-family:var(--serif);font-size:var(--t-display);font-weight:300;
-  line-height:.92;letter-spacing:-.035em;
-  font-variation-settings:"SOFT" 45,"WONK" 1,"opsz" 144;
+  font-family:var(--serif);font-size:var(--t-display);font-weight:400;
+  line-height:.95;letter-spacing:-.012em;
   margin-bottom:clamp(1.6rem,3.5vh,2.6rem);
 }
-.hero__titulo em{font-style:italic;color:var(--trigo);font-variation-settings:"SOFT" 70,"WONK" 1}
+.hero__titulo em{font-style:italic;font-weight:300;color:var(--trigo)}
 .hero__bajada{
   max-width:34rem;font-size:var(--t-entrada);line-height:1.55;
-  color:rgba(239,233,220,.82);margin-bottom:clamp(2rem,4.5vh,3.2rem);opacity:0;
+  color:rgba(239,233,220,.82);margin-bottom:clamp(2rem,4.5vh,3.2rem);
+  transition:opacity 1s var(--ease-suave), transform 1s var(--ease);
 }
-.hero__acciones{display:flex;flex-wrap:wrap;align-items:center;gap:clamp(1.2rem,3vw,2.5rem);opacity:0}
+.hero__acciones{
+  display:flex;flex-wrap:wrap;align-items:center;gap:clamp(1.2rem,3vw,2.5rem);
+  transition:opacity 1s var(--ease-suave), transform 1s var(--ease);
+}
 
-.media--hero{grid-column:2;grid-row:1;align-self:stretch;clip-path:inset(0 0 100% 0)}
+/* Estados de reposo de la entrada. Todos bajo .js, por lo mismo de
+   siempre: sin script el hero se ve completo y quieto. */
+.js .hero__ojo,
+.js .hero__bajada,
+.js .hero__acciones,
+.js .hero__baja{opacity:0;transform:translate3d(0,18px,0)}
+.js .hero__ojo-linea{transform:scaleX(0)}
+.js .media--hero{clip-path:inset(0 0 100% 0)}
+
+.js .hero.entrado .hero__ojo,
+.js .hero.entrado .hero__bajada,
+.js .hero.entrado .hero__acciones,
+.js .hero.entrado .hero__baja{opacity:1;transform:none}
+.js .hero.entrado .hero__ojo-linea{transform:scaleX(1)}
+.js .hero.entrado .media--hero{clip-path:inset(0 0 0 0)}
+
+/* El título del hero trae sus .linea escritas a mano en el HTML y no
+   lleva data-lineas, así que nunca pasa por el observador ni recibe
+   .is-on: lo destapa la entrada. Sin esta regla el h1 se queda
+   desplazado 110% dentro de su máscara, o sea invisible, y el hero
+   entero aparece sin titular. */
+.js .hero.entrado .hero__titulo .linea>span{transform:none}
+
+/* El orden de entrada. Se escalona con delays en vez de una línea de
+   tiempo en JS: el navegador lo resuelve solo y no hay que sincronizar
+   nada a mano. */
+.js .hero.entrado .media--hero  {transition-delay:0s}
+.js .hero.entrado .hero__ojo    {transition-delay:.45s}
+.js .hero.entrado .hero__ojo-linea{transition-delay:.45s}
+.js .hero.entrado .hero__titulo .linea>span{transition-delay:.55s}
+.js .hero.entrado .hero__titulo .linea:nth-child(2)>span{transition-delay:.65s}
+.js .hero.entrado .hero__titulo .linea:nth-child(3)>span{transition-delay:.75s}
+.js .hero.entrado .hero__bajada {transition-delay:.95s}
+.js .hero.entrado .hero__acciones{transition-delay:1.05s}
+.js .hero.entrado .hero__baja   {transition-delay:1.25s}
+
+.media--hero{
+  grid-column:2;grid-row:1;align-self:stretch;
+  transition:clip-path 1.5s var(--ease);
+}
+/* Ken Burns: el zoom lento va en `scale` como propiedad propia, no
+   dentro de transform, para no chocar con nada más que toque la foto. */
+.media--hero .media__capa{animation:kenburns 26s ease-in-out infinite alternate}
+@keyframes kenburns{
+  from{scale:1.04}
+  to  {scale:1.15}
+}
+@media (prefers-reduced-motion:reduce){
+  .media--hero .media__capa{animation:none;scale:1.04}
+}
 .media--hero .media__capa{object-position:52% 60%}
 .media--hero .media__velo{
   background:
@@ -451,7 +608,8 @@ main,.pie,.nav,.menu{position:relative;z-index:2}
   position:absolute;right:var(--margen);bottom:clamp(1.6rem,4vh,2.6rem);z-index:4;
   display:flex;align-items:center;gap:.8rem;
   font-size:.62rem;letter-spacing:.28em;text-transform:uppercase;
-  color:rgba(239,233,220,.72);opacity:0;
+  color:rgba(239,233,220,.72);
+  transition:opacity .9s var(--ease-suave), transform .9s var(--ease);
 }
 .hero__baja-linea{display:block;width:52px;height:2px;background:rgba(239,233,220,.22);overflow:hidden}
 .hero__baja-linea i{
@@ -504,9 +662,8 @@ main,.pie,.nav,.menu{position:relative;z-index:2}
   padding:var(--aire) var(--margen) clamp(3rem,7vh,5rem);max-width:54rem;
 }
 .banda__cita{
-  font-family:var(--serif);font-weight:300;
-  font-size:clamp(1.8rem,4.8vw,4rem);line-height:1.06;letter-spacing:-.025em;
-  font-variation-settings:"SOFT" 50,"WONK" 1,"opsz" 120;
+  font-family:var(--serif);font-weight:400;font-style:italic;
+  font-size:clamp(1.8rem,4.8vw,4rem);line-height:1.12;letter-spacing:-.005em;
 }
 .banda__nota{margin-top:1.6rem;max-width:30rem;color:rgba(239,233,220,.78);font-size:.97rem}
 
@@ -606,8 +763,7 @@ main,.pie,.nav,.menu{position:relative;z-index:2}
 .detalle:hover::before,.detalle.activo::before{transform:scaleY(1)}
 .detalle dt{
   font-family:var(--serif);font-weight:400;font-size:var(--t-h3);
-  line-height:1.15;letter-spacing:-.015em;
-  font-variation-settings:"SOFT" 40,"WONK" 0,"opsz" 60;margin-bottom:.35rem;
+  line-height:1.2;letter-spacing:0;margin-bottom:.35rem;
 }
 .detalle dd{color:var(--ink2);max-width:34rem;font-size:.98rem;line-height:1.6}
 
@@ -822,8 +978,8 @@ main,.pie,.nav,.menu{position:relative;z-index:2}
 }
 .resena blockquote p{
   font-family:var(--serif);font-weight:300;font-style:italic;
-  font-size:clamp(1.02rem,1.5vw,1.18rem);line-height:1.5;letter-spacing:-.01em;
-  font-variation-settings:"SOFT" 60,"WONK" 1,"opsz" 40;color:var(--ink);
+  font-size:clamp(1.1rem,1.6vw,1.28rem);line-height:1.55;letter-spacing:0;
+  color:var(--ink);
   position:relative;
 }
 .resena__quien{display:flex;align-items:center;gap:.8rem;margin-top:auto}
@@ -967,23 +1123,39 @@ main,.pie,.nav,.menu{position:relative;z-index:2}
 
 /* ══════════ MOVIMIENTO REDUCIDO ══════════
    Se apaga el movimiento, nunca el contenido. */
+/* ══════════════════════════════════════════════════════════════════
+   MOVIMIENTO REDUCIDO
+   ──────────────────────────────────────────────────────────────────
+   Acá NO va el clásico `*{transition-duration:.01ms}`. En Windows esta
+   preferencia viene activada de fábrica en muchas máquinas, así que esa
+   regla no atiende a una minoría: le entrega un sitio muerto —sin
+   hovers, sin fundidos, sin nada— a una parte grande de las visitas.
+
+   El criterio es otro: se apaga lo que se mueve solo o desplaza cosas
+   (bucles, zoom, flotación, partículas, deslizamientos), y se conservan
+   los cambios de opacidad y color, que no producen mareo y son los que
+   hacen que la página se sienta viva.
+   ══════════════════════════════════════════════════════════════════ */
 @media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{
-    animation-duration:.01ms !important;animation-iteration-count:1 !important;
-    transition-duration:.01ms !important;scroll-behavior:auto !important;
-  }
+
+  /* Lo que se mueve solo, fuera */
   .niebla{display:none}
-  .preloader{display:none}
-  [data-rev]{opacity:1 !important;transform:none !important;filter:none !important}
-  [data-revela]{clip-path:none !important}
-  .linea>span,.pal>span{transform:none !important}
-  .media--hero{clip-path:none !important}
-  .hero__ojo,.hero__bajada,.hero__acciones,.hero__baja{opacity:1 !important;transform:none !important}
-  .hero__ojo-linea{transform:scaleX(1) !important}
-  /* Se apaga la flotación y el zoom, pero la tarjeta conserva su
-     borde, su radio y su sombra: eso es forma, no movimiento. */
-  .media--lugar,.casa__foto,.toma{animation:none !important;translate:none !important}
-  .media--lugar:hover,.casa__foto:hover,.toma:hover{scale:1 !important}
+  .media--hero .media__capa{animation:none;scale:1.04}
+  .media--lugar,.casa__foto,.toma{animation:none;translate:none}
+  .media--lugar:hover,.casa__foto:hover,.toma:hover{scale:1}
+  .hero__baja-linea i{animation:none;transform:scaleX(1)}
+
+  /* Los revelados dejan de desplazarse, pero siguen apareciendo con un
+     fundido: el contenido no aparece de golpe y tampoco se arrastra. */
+  .js [data-rev]{transform:none}
+  .js .linea>span,.js .pal>span{transform:none}
+  .js [data-revela]{clip-path:none}
+  .js .hero__ojo,
+  .js .hero__bajada,
+  .js .hero__acciones,
+  .js .hero__baja{transform:none}
+  .js .hero__ojo-linea{transform:scaleX(1)}
+  .js .media--hero{clip-path:none}
 }
 
 @media print{
