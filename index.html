@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cabaña y Vivero Los Avellanos — Loncoche, La Araucanía</title>
+
+<meta name="description" content="Cabaña de madera y vivero en un campo de Loncoche, Región de La Araucanía. Estufa a leña, bosque nativo, animales sueltos y silencio. A 40 km del lago Villarrica.">
+<meta name="theme-color" content="#0E1310">
+<link rel="canonical" href="https://losavellanos.cl/">
+
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_CL">
+<meta property="og:title" content="Cabaña y Vivero Los Avellanos — Loncoche">
+<meta property="og:description" content="Una cabaña de madera y un vivero, en un campo que sigue funcionando.">
+<meta property="og:image" content="assets/img/cabana-primavera.jpg">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=Karla:ital,wght@0,300..600;1,300..500&display=swap">
+
+<link rel="preload" as="image" href="assets/img/cabana-primavera.jpg" fetchpriority="high">
+
+<link rel="stylesheet" href="assets/css/lqip.css">
+<link rel="stylesheet" href="assets/css/site.css">
+
+<!-- Sin JS: se apaga el preloader y todo el contenido queda visible. -->
+<noscript>
+  <style>
+    .preloader,.niebla{display:none !important}
+    [data-rev],[data-split],.hero__type>*{opacity:1 !important;transform:none !important;filter:none !important;clip-path:none !important}
+    .media__capa--borrosa{display:none}
+    .galeria__pista{overflow-x:auto}
+  </style>
+</noscript>
+
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org","@type":"LodgingBusiness",
+  "name":"Cabaña y Vivero Los Avellanos",
+  "description":"Cabaña de madera y vivero en un campo de Loncoche, Región de La Araucanía, Chile.",
+  "address":{"@type":"PostalAddress","streetAddress":"Parcelación Chesque, Parcela 24",
+    "addressLocality":"Loncoche","postalCode":"4970000",
+    "addressRegion":"Región de La Araucanía","addressCountry":"CL"},
+  "telephone":"+56954000422","petsAllowed":true,
+  "checkinTime":"15:00","checkoutTime":"12:00"
+}
+</script>
+</head>
+
+<body>
+
+<!-- ════════════════════════════════════════════════════════════════
+     TELÓN + NIEBLA
+     El color de fondo de toda la página vive en :root (--bg/--ink) y
+     se interpola por CSS gracias a @property. Cada sección declara su
+     tema y ScrollTrigger cambia las variables: el corte entre claro y
+     oscuro es un cross-fade real, no un salto.
+     El canvas de niebla va encima del telón y debajo del contenido.
+     ════════════════════════════════════════════════════════════════ -->
+<canvas class="niebla" id="niebla" aria-hidden="true"></canvas>
+
+<div class="preloader" id="preloader" aria-hidden="true">
+  <div class="preloader__caja">
+    <span class="preloader__palabra">Los Avellanos</span>
+    <span class="preloader__linea"><i></i></span>
+    <span class="preloader__sitio">Loncoche · La Araucanía</span>
+  </div>
+</div>
+
+<a class="salto" href="#lugar">Saltar al contenido</a>
+
+<header class="nav" id="nav">
+  <a class="nav__marca" href="#top">
+    <span class="nav__sigla">L·A</span>
+    <span class="nav__nombre">Los Avellanos</span>
+  </a>
+  <nav class="nav__links" aria-label="Navegación principal">
+    <a href="#lugar">El lugar</a>
+    <a href="#galeria">Galería</a>
+    <a href="#casa">La casa</a>
+    <a href="#ubicacion">Cómo llegar</a>
+  </nav>
+  <a class="nav__cta" href="#reservar">Reservar</a>
+  <button class="nav__burger" id="burger" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu">
+    <span></span><span></span>
+  </button>
+</header>
+
+<div class="menu" id="menu" hidden>
+  <nav class="menu__links" aria-label="Navegación móvil">
+    <a href="#lugar"><em>01</em> El lugar</a>
+    <a href="#galeria"><em>02</em> Galería</a>
+    <a href="#casa"><em>03</em> La casa</a>
+    <a href="#ubicacion"><em>04</em> Cómo llegar</a>
+    <a href="#reservar"><em>05</em> Reservar</a>
+  </nav>
+  <div class="menu__pie">
+    <a href="tel:+56954000422">+56 9 5400 0422</a>
+    <span>Parcela 24, Chesque · Loncoche</span>
+  </div>
+</div>
+
+
+<main id="top">
+
+<!-- ═══════════ 1 · HERO — oscuro ═══════════ -->
+<section class="hero" id="hero" data-tema="oscuro">
+
+  <span class="hero__canto" aria-hidden="true">39°22'S · 72°38'O</span>
+
+  <div class="hero__type">
+    <p class="hero__ojo">
+      <span class="hero__ojo-linea" aria-hidden="true"></span>
+      Loncoche · Región de La Araucanía
+    </p>
+
+    <h1 class="hero__titulo">
+      <span class="linea"><span>El silencio</span></span>
+      <span class="linea"><span>también tiene</span></span>
+      <span class="linea"><span><em>dirección</em></span></span>
+    </h1>
+
+    <p class="hero__bajada">
+      Una cabaña de madera y un vivero, en un campo que sigue funcionando.
+      Bosque nativo, gallinas sueltas y la cordillera detrás de los avellanos.
+    </p>
+
+    <div class="hero__acciones">
+      <a class="btn btn--lleno" href="#reservar">Reservar tu estadía</a>
+      <a class="btn btn--texto" href="#galeria">
+        <span>Ver el lugar</span>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M8 2v12M3 9l5 5 5-5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+    </div>
+  </div>
+
+  <!-- Dos capas de la MISMA foto: la borrosa se pre-rasteriza una vez
+       y el scroll sólo cruza opacidades. Ver nota en site.js. -->
+  <figure class="media media--hero" data-lqip="cabana-primavera" data-parallax="0.18">
+    <img class="media__capa" src="assets/img/cabana-primavera.jpg"
+         srcset="assets/img/cabana-primavera-sm.jpg 423w, assets/img/cabana-primavera.jpg 682w"
+         sizes="(max-width:1024px) 100vw, 54vw"
+         alt="La cabaña de dos aguas vista entre rododendros blancos en flor, en primavera."
+         width="682" height="606" fetchpriority="high" decoding="async">
+    <img class="media__capa media__capa--borrosa" src="assets/img/cabana-primavera.jpg"
+         alt="" aria-hidden="true" width="682" height="606" decoding="async">
+    <span class="media__velo" aria-hidden="true"></span>
+  </figure>
+
+  <div class="hero__baja" aria-hidden="true">
+    <span>Baja</span>
+    <span class="hero__baja-linea"><i></i></span>
+  </div>
+</section>
+
+
+<!-- ═══════════ 2 · EL LUGAR — claro ═══════════ -->
+<section class="lugar" id="lugar" data-tema="claro">
+
+  <div class="lugar__cabeza">
+    <p class="ojo" data-rev><span class="ojo__num">01</span> El lugar</p>
+    <h2 class="titular" data-lineas>Un campo que<br>sigue funcionando</h2>
+  </div>
+
+  <div class="lugar__texto">
+    <p class="entrada" data-split>
+      No hay recepción ni tarjeta de acceso. Hay un portón, un letrero pintado a mano
+      y un camino de tierra que baja entre los avellanos.
+    </p>
+    <p data-rev>
+      La cabaña es de dos aguas, madera por dentro y por fuera. Arriba, un altillo con
+      el techo inclinado donde se duerme escuchando la lluvia caer sobre el zinc. Abajo,
+      la estufa, la cocina y un sillón que ya tomó su forma.
+    </p>
+    <p data-rev>
+      Afuera el campo sigue andando sin pedir permiso: el vivero con las plantas del año,
+      las gallinas que andan sueltas por el patio, las vacas más allá del cerco. En
+      primavera los rododendros tapan media casa. En otoño el suelo se llena de hojas.
+    </p>
+  </div>
+
+  <figure class="media media--lugar" data-lqip="letrero" data-parallax="0.1" data-revela>
+    <img class="media__capa" src="assets/img/letrero.jpg"
+         srcset="assets/img/letrero-sm.jpg 420w, assets/img/letrero.jpg 678w"
+         sizes="(max-width:900px) 88vw, 36vw"
+         alt="Letrero de madera pintado a mano que dice Cabaña y Vivero Los Avellanos, colgado en el acceso."
+         width="678" height="598" loading="lazy" decoding="async">
+    <img class="media__capa media__capa--borrosa" src="assets/img/letrero.jpg"
+         alt="" aria-hidden="true" width="678" height="598" loading="lazy" decoding="async">
+    <figcaption>El letrero lo pintaron acá. Sigue colgado en la entrada.</figcaption>
+  </figure>
+</section>
+
+
+<!-- ═══════════ 3 · BANDA A SANGRE — oscuro ═══════════ -->
+<section class="banda" data-tema="oscuro" aria-label="El campo">
+  <figure class="media media--banda" data-lqip="campo-animales">
+    <img class="media__capa" src="assets/img/campo-animales.jpg"
+         srcset="assets/img/campo-animales-sm.jpg 700w, assets/img/campo-animales.jpg 1129w"
+         sizes="100vw"
+         alt="Gallinas sueltas alimentándose en el patio del campo, con vacas al fondo y una persona con manta tradicional."
+         width="1129" height="596" loading="lazy" decoding="async">
+    <img class="media__capa media__capa--borrosa" src="assets/img/campo-animales.jpg"
+         alt="" aria-hidden="true" width="1129" height="596" loading="lazy" decoding="async">
+    <span class="media__velo media__velo--banda" aria-hidden="true"></span>
+  </figure>
+
+  <div class="banda__type">
+    <p class="banda__cita" data-lineas>Las gallinas se levantan antes<br>que cualquier huésped.</p>
+    <p class="banda__nota" data-rev>
+      Se dan libres por el patio. Si traes perro, avísanos antes — no por la casa, por ellas.
+    </p>
+  </div>
+</section>
+
+
+<!-- ═══════════ 4 · GALERÍA — claro ═══════════ -->
+<section class="galeria" id="galeria" data-tema="claro">
+
+  <div class="galeria__cabeza">
+    <p class="ojo" data-rev><span class="ojo__num">02</span> Galería</p>
+    <h2 class="titular" data-lineas>Cuatro estaciones<br>en el mismo patio</h2>
+    <p class="galeria__pista-nota" data-rev>
+      <span class="solo-desktop">Arrastra para recorrer</span>
+      <span class="solo-movil">Toca cualquier foto para ampliarla</span>
+    </p>
+  </div>
+
+  <div class="galeria__pista" id="galeriaPista">
+    <div class="galeria__carril" id="galeriaCarril">
+
+      <figure class="toma toma--alta" data-lqip="altillo" data-full="assets/img/altillo.jpg"
+              data-pie="El altillo. El techo baja hasta la cama y la lluvia suena fuerte.">
+        <img src="assets/img/altillo.jpg" srcset="assets/img/altillo-sm.jpg 317w, assets/img/altillo.jpg 512w"
+             sizes="(max-width:900px) 88vw, 30vw"
+             alt="Dormitorio en el altillo, con el techo inclinado de la cabaña bajando sobre la cama."
+             width="512" height="618" loading="lazy" decoding="async">
+        <figcaption><span>01</span> El altillo</figcaption>
+      </figure>
+
+      <figure class="toma toma--cuadro" data-lqip="interior-estar" data-full="assets/img/interior-estar.jpg"
+              data-pie="El estar, con las vigas a la vista y el sillón de siempre.">
+        <img src="assets/img/interior-estar.jpg" srcset="assets/img/interior-estar-sm.jpg 314w, assets/img/interior-estar.jpg 507w"
+             sizes="(max-width:900px) 88vw, 26vw"
+             alt="Interior de la cabaña: sillón tapizado en rojo tierra, vigas de madera y muro de la escalera."
+             width="507" height="514" loading="lazy" decoding="async">
+        <figcaption><span>02</span> El estar</figcaption>
+      </figure>
+
+      <figure class="toma toma--ancha" data-lqip="cabana-primavera" data-full="assets/img/cabana-primavera.jpg"
+              data-pie="Primavera. Los rododendros tapan media casa.">
+        <img src="assets/img/cabana-primavera.jpg" srcset="assets/img/cabana-primavera-sm.jpg 423w, assets/img/cabana-primavera.jpg 682w"
+             sizes="(max-width:900px) 88vw, 34vw"
+             alt="La cabaña entre rododendros blancos en flor durante la primavera."
+             width="682" height="606" loading="lazy" decoding="async">
+        <figcaption><span>03</span> Primavera</figcaption>
+      </figure>
+
+      <figure class="toma toma--cuadro" data-lqip="cabana-invierno" data-full="assets/img/cabana-invierno.jpg"
+              data-pie="Invierno. El camino de entrada y los árboles sin hoja.">
+        <img src="assets/img/cabana-invierno.jpg" srcset="assets/img/cabana-invierno-sm.jpg 423w, assets/img/cabana-invierno.jpg 683w"
+             sizes="(max-width:900px) 88vw, 32vw"
+             alt="Frente de la cabaña de dos aguas en invierno, con los árboles sin hojas y el camino de entrada."
+             width="683" height="578" loading="lazy" decoding="async">
+        <figcaption><span>04</span> Invierno</figcaption>
+      </figure>
+
+      <figure class="toma toma--ancha" data-lqip="casa-otono" data-full="assets/img/casa-otono.jpg"
+              data-pie="La segunda casa, en otoño, con el suelo cubierto de hojas.">
+        <img src="assets/img/casa-otono.jpg" srcset="assets/img/casa-otono-sm.jpg 417w, assets/img/casa-otono.jpg 674w"
+             sizes="(max-width:900px) 88vw, 34vw"
+             alt="La segunda casa de madera del campo en otoño, rodeada de hojas caídas y árboles frutales."
+             width="674" height="582" loading="lazy" decoding="async">
+        <figcaption><span>05</span> Otoño</figcaption>
+      </figure>
+
+      <figure class="toma toma--alta" data-lqip="letrero" data-full="assets/img/letrero.jpg"
+              data-pie="El acceso, con el letrero pintado a mano.">
+        <img src="assets/img/letrero.jpg" srcset="assets/img/letrero-sm.jpg 420w, assets/img/letrero.jpg 678w"
+             sizes="(max-width:900px) 88vw, 28vw"
+             alt="Letrero de madera colgado en el acceso al campo, con el camino de tierra detrás."
+             width="678" height="598" loading="lazy" decoding="async">
+        <figcaption><span>06</span> La entrada</figcaption>
+      </figure>
+
+      <figure class="toma toma--ancha" data-lqip="campo-animales" data-full="assets/img/campo-animales.jpg"
+              data-pie="El patio a la hora de dar de comer.">
+        <img src="assets/img/campo-animales.jpg" srcset="assets/img/campo-animales-sm.jpg 700w, assets/img/campo-animales.jpg 1129w"
+             sizes="(max-width:900px) 88vw, 42vw"
+             alt="Gallinas alimentándose en el patio, con vacas al fondo."
+             width="1129" height="596" loading="lazy" decoding="async">
+        <figcaption><span>07</span> El patio</figcaption>
+      </figure>
+
+    </div>
+  </div>
+
+  <div class="galeria__avance" aria-hidden="true"><i id="galeriaBarra"></i></div>
+</section>
+
+
+<!-- ═══════════ 5 · LA CASA — oscuro, foto fijada ═══════════ -->
+<section class="casa" id="casa" data-tema="oscuro">
+
+  <div class="casa__fijo">
+    <figure class="casa__foto" id="casaFoto">
+      <img class="is-on" src="assets/img/interior-estar.jpg" alt="" width="507" height="514" loading="lazy" decoding="async" data-clave="estar">
+      <img src="assets/img/altillo.jpg" alt="" width="512" height="618" loading="lazy" decoding="async" data-clave="altillo">
+      <img src="assets/img/campo-animales.jpg" alt="" width="1129" height="596" loading="lazy" decoding="async" data-clave="patio">
+      <img src="assets/img/cabana-invierno.jpg" alt="" width="683" height="578" loading="lazy" decoding="async" data-clave="afuera">
+      <figcaption id="casaPie">El estar</figcaption>
+    </figure>
+  </div>
+
+  <div class="casa__lista">
+    <p class="ojo" data-rev><span class="ojo__num">03</span> La casa</p>
+    <h2 class="titular titular--sm" data-lineas>Lo que hay,<br>dicho sin adornos</h2>
+
+    <dl class="detalles">
+      <div class="detalle" data-foto="estar" data-rev>
+        <dt>Estufa a leña</dt>
+        <dd>La leña está cortada y apilada bajo el alero. Encenderla es parte del trato.</dd>
+      </div>
+      <div class="detalle" data-foto="estar" data-rev>
+        <dt>Cocina equipada</dt>
+        <dd>Lo necesario para cocinar de verdad: ollas, sartén, y cuchillos que cortan.</dd>
+      </div>
+      <div class="detalle" data-foto="altillo" data-rev>
+        <dt>Dormitorios</dt>
+        <dd>Camas abajo y el altillo bajo el techo de dos aguas. Ropa de cama incluida.</dd>
+      </div>
+      <div class="detalle" data-foto="altillo" data-rev>
+        <dt>Baño privado</dt>
+        <dd>Con agua caliente todo el día. El calefón es nuevo.</dd>
+      </div>
+      <div class="detalle" data-foto="afuera" data-rev>
+        <dt>Estacionamiento</dt>
+        <dd>Se estaciona junto a la casa. No hay que caminar con las maletas.</dd>
+      </div>
+      <div class="detalle" data-foto="patio" data-rev>
+        <dt>Quincho y zona de picnic</dt>
+        <dd>Mesa afuera, parrilla y la sombra de un árbol para el asado del domingo.</dd>
+      </div>
+      <div class="detalle" data-foto="patio" data-rev>
+        <dt>Mascotas</dt>
+        <dd>Tu perro puede venir. Avísanos antes: las gallinas andan sueltas.</dd>
+      </div>
+      <div class="detalle" data-foto="estar" data-rev>
+        <dt>WiFi</dt>
+        <dd>Hay señal. También hay permiso para no usarla.</dd>
+      </div>
+      <div class="detalle" data-foto="patio" data-rev>
+        <dt>El vivero</dt>
+        <dd>Puedes llevarte una planta de vuelta. Se eligen a mano, en el invernadero.</dd>
+      </div>
+    </dl>
+  </div>
+</section>
+
+
+<!-- ═══════════ 6 · UBICACIÓN — claro ═══════════ -->
+<section class="ubicacion" id="ubicacion" data-tema="claro">
+
+  <div class="ubicacion__cabeza">
+    <p class="ojo" data-rev><span class="ojo__num">04</span> Cómo llegar</p>
+    <h2 class="titular" data-lineas>Parcela 24,<br>sector Chesque</h2>
+  </div>
+
+  <div class="ubicacion__texto">
+    <p class="entrada" data-split>
+      Loncoche es la puerta sur de La Araucanía: el desvío justo antes de que la Ruta 5
+      entre a la Región de Los Ríos.
+    </p>
+    <p data-rev>
+      Desde la Ruta 5 Sur se toma la salida a Loncoche y se sigue hacia el sector de
+      Chesque. El último tramo es camino de ripio — se llega en auto normal, con calma
+      y sin apuro. Si vienes de noche, avísanos y dejamos la luz del portón encendida.
+    </p>
+    <p class="ubicacion__dir" data-rev>
+      Parcelación Chesque, Parcela 24<br>
+      Loncoche 4970000, Región de La Araucanía, Chile
+    </p>
+    <a class="btn btn--lleno" data-rev
+       href="https://www.google.com/maps/search/?api=1&query=Chesque%2C+Loncoche%2C+Araucan%C3%ADa%2C+Chile"
+       target="_blank" rel="noopener">Abrir en Google Maps</a>
+  </div>
+
+  <div class="ubicacion__mapa" data-rev>
+    <iframe title="Mapa del sector Chesque, Loncoche"
+      data-src="https://maps.google.com/maps?q=Chesque%2C%20Loncoche%2C%20Araucan%C3%ADa%2C%20Chile&z=11&output=embed"
+      loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+  </div>
+
+  <!-- Distancias por carretera, aproximadas. >>> CONFIRMAR antes de publicar <<< -->
+  <div class="cerca">
+    <h3 class="cerca__titulo" data-rev>Qué hay alrededor</h3>
+    <ul class="cerca__lista">
+      <li class="cerca__fila" data-rev>
+        <span class="cerca__idx">01</span>
+        <span class="cerca__nombre">Villarrica y su lago</span>
+        <span class="cerca__desc">La orilla, el muelle y la vista al volcán en día despejado.</span>
+        <span class="cerca__km"><em>40</em> km</span>
+      </li>
+      <li class="cerca__fila" data-rev>
+        <span class="cerca__idx">02</span>
+        <span class="cerca__nombre">Lican Ray</span>
+        <span class="cerca__desc">Playas de arena negra en el lago Calafquén.</span>
+        <span class="cerca__km"><em>45</em> km</span>
+      </li>
+      <li class="cerca__fila" data-rev>
+        <span class="cerca__idx">03</span>
+        <span class="cerca__nombre">Pucón y el volcán Villarrica</span>
+        <span class="cerca__desc">Termas cordilleranas, araucarias y senderos del parque.</span>
+        <span class="cerca__km"><em>65</em> km</span>
+      </li>
+      <li class="cerca__fila" data-rev>
+        <span class="cerca__idx">04</span>
+        <span class="cerca__nombre">Valdivia</span>
+        <span class="cerca__desc">El río, la feria fluvial y los lobos marinos.</span>
+        <span class="cerca__km"><em>85</em> km</span>
+      </li>
+    </ul>
+    <p class="cerca__pie" data-rev>Distancias por carretera, aproximadas.</p>
+  </div>
+</section>
+
+
+<!-- ═══════════ 7 · RESERVA — oscuro ═══════════ -->
+<section class="reserva" id="reservar" data-tema="oscuro">
+
+  <div class="reserva__intro">
+    <p class="ojo" data-rev><span class="ojo__num">05</span> Reservar</p>
+    <h2 class="titular" data-lineas>Escríbenos<br>directamente</h2>
+    <p class="entrada" data-rev>
+      No hay motor de reservas ni intermediarios. Nos llega tu mensaje y te respondemos
+      personalmente, casi siempre el mismo día.
+    </p>
+    <div class="reserva__directo" data-rev>
+      <a class="directo" href="https://wa.me/56954000422" target="_blank" rel="noopener">
+        <span class="directo__rotulo">WhatsApp</span>
+        <span class="directo__valor">+56 9 5400 0422</span>
+      </a>
+      <a class="directo" href="tel:+56954000422">
+        <span class="directo__rotulo">Teléfono</span>
+        <span class="directo__valor">Llamar ahora</span>
+      </a>
+    </div>
+  </div>
+
+  <form class="form" id="formReserva" novalidate>
+    <div class="form__fechas">
+      <p class="form__rotulo">Fechas</p>
+      <div class="cal" id="cal">
+        <div class="cal__barra">
+          <button type="button" class="cal__nav" id="calPrev" aria-label="Mes anterior">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <p class="cal__titulo" id="calTitulo" aria-live="polite"></p>
+          <button type="button" class="cal__nav" id="calNext" aria-label="Mes siguiente">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+        <div class="cal__meses" id="calMeses"></div>
+        <p class="cal__ayuda" id="calAyuda">Elige el día de llegada.</p>
+      </div>
+
+      <div class="form__resumen" id="resumen" hidden>
+        <div><span>Llegada</span><b id="resIn">—</b></div>
+        <div><span>Salida</span><b id="resOut">—</b></div>
+        <div><span>Noches</span><b id="resN">—</b></div>
+      </div>
+    </div>
+
+    <div class="form__campos">
+      <div class="campo">
+        <label for="fNombre">Tu nombre</label>
+        <input id="fNombre" name="nombre" type="text" autocomplete="name" required placeholder="Nombre y apellido">
+      </div>
+      <div class="campo">
+        <label for="fContacto">Teléfono o correo</label>
+        <input id="fContacto" name="contacto" type="text" autocomplete="tel" required placeholder="Para poder responderte">
+      </div>
+      <div class="campo campo--pasos">
+        <span class="campo__rotulo" id="lblHuespedes">Huéspedes</span>
+        <div class="pasos" role="group" aria-labelledby="lblHuespedes">
+          <button type="button" id="gMenos" aria-label="Quitar un huésped">–</button>
+          <output id="gVal" for="gMenos gMas">2</output>
+          <button type="button" id="gMas" aria-label="Agregar un huésped">+</button>
+        </div>
+      </div>
+      <div class="campo campo--check">
+        <input id="fMascota" name="mascota" type="checkbox">
+        <label for="fMascota">Vamos con perro</label>
+      </div>
+      <div class="campo campo--ancho">
+        <label for="fMensaje">Algo que debamos saber</label>
+        <textarea id="fMensaje" name="mensaje" rows="3" placeholder="Llegamos tarde, venimos con niños, celebramos algo…"></textarea>
+      </div>
+
+      <button class="btn btn--lleno btn--ancho" type="submit">Enviar por WhatsApp</button>
+      <p class="form__aviso" id="formAviso" role="status">
+        Te respondemos personalmente. Sin cobros hasta confirmar.
+      </p>
+    </div>
+  </form>
+</section>
+
+
+<!-- ═══════════ 8 · RESEÑAS — claro ═══════════
+     ⚠ CONTENIDO DE MUESTRA. Reemplazar por reseñas reales
+     (Airbnb / Booking / Google) antes de publicar. -->
+<section class="resenas" data-tema="claro" aria-label="Reseñas">
+  <p class="ojo" data-rev><span class="ojo__num">06</span> Quienes vinieron</p>
+
+  <figure class="resena" data-rev>
+    <blockquote><p>Texto de la reseña real, en las palabras del huésped. Dos o tres líneas bastan.</p></blockquote>
+    <figcaption><span class="resena__quien">Nombre del huésped</span><span class="resena__meta">Ciudad · Mes 20XX</span></figcaption>
+  </figure>
+
+  <figure class="resena" data-rev>
+    <blockquote><p>Segunda reseña real. Conviene dejar la que menciona algo concreto: la estufa, el silencio, el camino.</p></blockquote>
+    <figcaption><span class="resena__quien">Nombre del huésped</span><span class="resena__meta">Ciudad · Mes 20XX</span></figcaption>
+  </figure>
+
+  <p class="resenas__nota" data-rev>Espacio reservado para reseñas verificadas.</p>
+</section>
+
+</main>
+
+
+<footer class="pie" data-tema="oscuro">
+  <div class="pie__marca">
+    <p class="pie__nombre">Cabaña y Vivero<br><em>Los Avellanos</em></p>
+  </div>
+  <div class="pie__col">
+    <h4>Dónde</h4>
+    <p>Parcelación Chesque, Parcela 24<br>Loncoche 4970000<br>Región de La Araucanía, Chile</p>
+  </div>
+  <div class="pie__col">
+    <h4>Contacto</h4>
+    <p>
+      <a href="https://wa.me/56954000422" target="_blank" rel="noopener">WhatsApp +56 9 5400 0422</a><br>
+      <a href="tel:+56954000422">Llamar</a><br>
+      <a href="#reservar">Formulario de reserva</a>
+    </p>
+  </div>
+  <div class="pie__col">
+    <h4>La casa</h4>
+    <p>Check-in desde las 15:00<br>Check-out hasta las 12:00<br>Se aceptan mascotas avisando</p>
+  </div>
+  <div class="pie__base">
+    <span>© <span id="anio">2026</span> Cabaña y Vivero Los Avellanos</span>
+    <span>Loncoche · 39°22′S 72°38′O</span>
+  </div>
+</footer>
+
+
+<div class="lb" id="lb" hidden>
+  <button class="lb__cerrar" id="lbCerrar" aria-label="Cerrar">
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+  </button>
+  <button class="lb__nav lb__nav--prev" id="lbPrev" aria-label="Foto anterior">
+    <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M14 4l-7 7 7 7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+  <button class="lb__nav lb__nav--next" id="lbNext" aria-label="Foto siguiente">
+    <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M8 4l7 7-7 7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+  <figure class="lb__fig">
+    <img id="lbImg" src="" alt="">
+    <figcaption id="lbPie"></figcaption>
+  </figure>
+</div>
+
+<!-- GSAP 3.13 (todos los plugins libres desde 2025) + Lenis.
+     Si el CDN falla, site.js detecta la ausencia y cae a
+     IntersectionObserver + scroll nativo sin romper nada. -->
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.11/dist/lenis.min.js" defer></script>
+<script src="assets/js/site.js" defer></script>
+</body>
+</html>

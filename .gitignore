@@ -1,0 +1,11 @@
+# Capturas tal como llegaron del teléfono: ~5,9 MB.
+# El sitio usa las versiones optimizadas que están en assets/img/.
+imagenes/
+
+# Configuración local de Claude Code (servidor de previsualización)
+.claude/
+
+# Sistema
+Thumbs.db
+desktop.ini
+.DS_Store
