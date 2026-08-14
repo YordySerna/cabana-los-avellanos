@@ -70,6 +70,10 @@
   </symbol>
 </svg>
 
+<!-- Fondo a la deriva. data-lqip le entrega el placeholder de 20px que
+     ya viene en lqip.css: no descarga nada nuevo. -->
+<div class="fondo" data-lqip="campo-animales" aria-hidden="true"></div>
+
 <canvas class="niebla" id="niebla" aria-hidden="true"></canvas>
 
 <div class="preloader" id="preloader" aria-hidden="true">
@@ -311,10 +315,25 @@
 
   <div class="casa__fijo">
     <figure class="casa__foto" id="casaFoto">
-      <img class="is-on" src="assets/img/interior-estar.jpg" alt="" width="507" height="514" loading="lazy" decoding="async" data-clave="estar">
-      <img src="assets/img/altillo.jpg" alt="" width="512" height="618" loading="lazy" decoding="async" data-clave="altillo">
-      <img src="assets/img/campo-animales.jpg" alt="" width="1129" height="596" loading="lazy" decoding="async" data-clave="patio">
-      <img src="assets/img/cabana-invierno.jpg" alt="" width="683" height="578" loading="lazy" decoding="async" data-clave="afuera">
+      <!-- Con srcset y el mismo `sizes` que la galería: sin esto bajaban
+           siempre la versión completa, duplicando fotos que la galería
+           ya había traído en tamaño chico. -->
+      <img class="is-on" src="assets/img/interior-estar.jpg"
+           srcset="assets/img/interior-estar-sm.jpg 314w, assets/img/interior-estar.jpg 507w"
+           sizes="(max-width:900px) 88vw, 42vw"
+           alt="" width="507" height="514" loading="lazy" decoding="async" data-clave="estar">
+      <img src="assets/img/altillo.jpg"
+           srcset="assets/img/altillo-sm.jpg 317w, assets/img/altillo.jpg 512w"
+           sizes="(max-width:900px) 88vw, 42vw"
+           alt="" width="512" height="618" loading="lazy" decoding="async" data-clave="altillo">
+      <img src="assets/img/campo-animales.jpg"
+           srcset="assets/img/campo-animales-sm.jpg 700w, assets/img/campo-animales.jpg 1129w"
+           sizes="(max-width:900px) 88vw, 42vw"
+           alt="" width="1129" height="596" loading="lazy" decoding="async" data-clave="patio">
+      <img src="assets/img/cabana-invierno.jpg"
+           srcset="assets/img/cabana-invierno-sm.jpg 423w, assets/img/cabana-invierno.jpg 683w"
+           sizes="(max-width:900px) 88vw, 42vw"
+           alt="" width="683" height="578" loading="lazy" decoding="async" data-clave="afuera">
       <figcaption id="casaPie">El estar</figcaption>
     </figure>
   </div>
@@ -641,7 +660,10 @@
     <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M8 4l7 7-7 7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
   </button>
   <figure class="lb__fig">
-    <img id="lbImg" src="" alt="">
+    <!-- Sin atributo src: `src=""` es inválido y algunos navegadores lo
+         resuelven contra la URL de la página, pidiendo el HTML como si
+         fuera una imagen. El script lo rellena al abrir. -->
+    <img id="lbImg" alt="">
     <figcaption id="lbPie"></figcaption>
   </figure>
 </div>

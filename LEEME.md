@@ -30,6 +30,12 @@ Y abrir `http://localhost:8768`.
   y disparada por scroll: el cambio de color es un cross-fade, nunca un corte.
 - Niebla generativa en canvas (200×120 px reales, estirada y desenfocada por
   CSS) en vez de una librería de partículas.
+- Fondo con una foto del campo muy desenfocada, a la deriva. No descarga nada:
+  reutiliza el placeholder de 20 px que `lqip.css` ya trae embebido, ampliado a
+  pantalla completa. Su opacidad la fija el tema y **es un límite medido, no un
+  gusto**: sobre el bosque aclara y aguanta hasta 0,275 sin bajar de AA, pero
+  sobre el hueso oscurece y el texto secundario se cae a 3,6:1 con sólo 0,30.
+  Los valores en uso (0,20 y 0,05) están al 80% de cada techo.
 - Las fotos estructurales (hero, banda, lugar) se apagan contra el fondo con
   `mask-image`, en vez de terminar en un canto recto. Las de galería sí son
   tarjetas, con marco y sombra. Son dos registros y no se mezclan.

@@ -78,12 +78,12 @@
     oscuro: { bg:'#0E1310', ink:'#EFE9DC', ink2:'#99A08D', acento:'#D8C9AE',
               fill:'rgba(239,233,220,.07)', fill2:'rgba(239,233,220,.14)',
               borde:'rgba(239,233,220,.14)', bordeVivo:'rgba(239,233,220,.30)',
-              sombra:'rgba(0,0,0,.55)', estrella:'#D9A441',
+              sombra:'rgba(0,0,0,.55)', estrella:'#D9A441', fondoAlfa:'0.20',
               niebla:[[128,146,104],[168,80,58],[96,116,88]], alfa:.55 },
     claro:  { bg:'#F4F0E6', ink:'#14170F', ink2:'#5C6353', acento:'#7A5433',
               fill:'rgba(20,23,15,.05)',   fill2:'rgba(20,23,15,.10)',
               borde:'rgba(20,23,15,.12)',  bordeVivo:'rgba(20,23,15,.26)',
-              sombra:'rgba(20,23,15,.16)', estrella:'#9C6B14',
+              sombra:'rgba(20,23,15,.16)', estrella:'#9C6B14', fondoAlfa:'0.05',
               niebla:[[116,132,100],[168,80,58],[150,138,112]], alfa:.30 }
   };
 
@@ -104,6 +104,7 @@
     raiz.style.setProperty('--borde-vivo', t.bordeVivo);
     raiz.style.setProperty('--sombra', t.sombra);
     raiz.style.setProperty('--estrella', t.estrella);
+    raiz.style.setProperty('--fondo-alfa', t.fondoAlfa);
     const meta = $('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', t.bg);
     niebla.tenirA(t.niebla, t.alfa);   // la niebla acompaña al tema

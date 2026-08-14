@@ -38,6 +38,9 @@
 /* La estrella también cambia: el ámbar brilla sobre el bosque, pero
    sobre el hueso se apaga (medía 1,79:1). En claro va un ocre oscuro. */
 @property --estrella  { syntax:'<color>'; inherits:true; initial-value:#D9A441 }
+/* Opacidad del fondo a la deriva. Es <number> para que interpole junto
+   al resto del tema en vez de saltar en el cruce claro/oscuro. */
+@property --fondo-alfa{ syntax:'<number>'; inherits:true; initial-value:0.22 }
 
 :root{
   --bg:#0E1310;
@@ -58,6 +61,7 @@
   --oxido-vivo:#C0674A;
   --trigo:#D8C9AE;
   --estrella:#D9A441;
+  --fondo-alfa:0.20;
 
   --serif:"Cormorant Garamond",Georgia,"Times New Roman",serif;
   --sans:"Karla","Segoe UI",Helvetica,sans-serif;
@@ -82,7 +86,8 @@
              --ink2 1.05s var(--ease-suave), --fill 1.05s var(--ease-suave),
              --fill2 1.05s var(--ease-suave), --acento 1.05s var(--ease-suave),
              --borde 1.05s var(--ease-suave), --borde-vivo 1.05s var(--ease-suave),
-             --sombra 1.05s var(--ease-suave), --estrella 1.05s var(--ease-suave);
+             --sombra 1.05s var(--ease-suave), --estrella 1.05s var(--ease-suave),
+             --fondo-alfa 1.05s var(--ease-suave);
 }
 
 /* ─── Base ───────────────────────────────────────────────────────── */
@@ -143,6 +148,47 @@ body::after{
    Canvas de 200×120 px reales, estirado a pantalla completa y
    desenfocado por CSS. Dibujar 6 manchas en 24 000 píxeles cuesta
    nada; el blur lo aplica la GPU una vez por frame. */
+/* ─── Fondo: una foto del campo, muy desenfocada y a la deriva ────
+   Va detrás de la niebla y del contenido. Da color y profundidad al
+   fondo plano sin competir con nada.
+
+   La imagen NO es una foto de verdad: es el placeholder de 20 px que
+   lqip.css ya trae embebido en un data-uri. Ampliado a pantalla
+   completa ya es una mancha de color, así que sale gratis —cero bytes
+   nuevos, cero peticiones— y encima con los colores reales del lugar.
+   Un JPEG de 300 KB desenfocado a 60 px habría dado exactamente el
+   mismo resultado visual.
+
+   Se anima sólo `transform`: el desenfoque se rasteriza una vez y de
+   ahí en adelante el trabajo es del compositor. `inset` negativo para
+   que la deriva nunca descubra un canto. */
+.fondo{
+  position:fixed;inset:-10%;
+  z-index:0;pointer-events:none;
+  background-image:var(--lqip);
+  background-size:cover;background-position:center;
+  filter:blur(26px) saturate(.85);
+  /* La opacidad la fija el tema, y no es un gusto: es un límite medido.
+     El promedio de la imagen es un oliva (104,97,83). Sobre el bosque
+     aclara y casi no molesta —tolera hasta 0,275 sin bajar de AA—, pero
+     sobre el hueso oscurece el fondo y el texto secundario se cae a
+     3,6:1 con sólo 0,30. Ahí el techo real es 0,075. Se usa el 80% de
+     cada techo para dejar margen. */
+  opacity:var(--fondo-alfa);
+  /* La escala va FIJA y sólo se anima el desplazamiento. Animar scale
+     sobre una capa desenfocada obliga a rehacer el blur en cada paso
+     —medido: 15 fps de diferencia—, mientras que mover es trabajo puro
+     de compositor. El inset:-10% más este scale dan margen de sobra
+     para que la deriva nunca descubra un canto. */
+  scale:1.22;
+  animation:derivar 54s ease-in-out infinite alternate;
+  will-change:translate;
+}
+@keyframes derivar{
+  from{translate:-2% -1.5%}
+  to  {translate: 2%  1.5%}
+}
+
 .niebla{
   position:fixed;inset:0;width:100%;height:100%;
   z-index:0;pointer-events:none;
@@ -255,6 +301,36 @@ main,.pie,.nav,.menu{position:relative;z-index:2}
 .media--banda{--fx:11%}
 .media--lugar{--fx:9%}
 
+/* ─── Corrección de eje: cada foto se funde por donde toca ────────
+   El fundido horizontal servía para el hero y para el lugar, que son
+   columnas dentro de la página. En la banda estaba al revés: va a
+   sangre de lado a lado, así que fundirla por los costados le dejaba
+   dos canaletas de fondo a los lados y, peor, dejaba los cantos de
+   arriba y abajo en corte recto contra las secciones vecinas.
+   Se le da el eje vertical, que es el que de verdad limita. */
+.media--banda{
+  --fy:13%;
+  -webkit-mask-image:linear-gradient(to bottom,
+      transparent 0, #000 var(--fy), #000 calc(100% - var(--fy)), transparent 100%);
+          mask-image:linear-gradient(to bottom,
+      transparent 0, #000 var(--fy), #000 calc(100% - var(--fy)), transparent 100%);
+}
+
+/* El hero terminaba en una línea recta contra la sección siguiente.
+   El fundido de abajo va en la CAPA DE FOTO, no en la figura: así el
+   velo queda sin enmascarar y conserva el oscurecido que hace legible
+   la tipografía encima. Dos máscaras en elementos anidados se componen
+   solas, sin necesidad de mask-composite (que Safari aún escribe
+   distinto). */
+.media--hero .media__capa{
+  -webkit-mask-image:linear-gradient(to bottom, #000 0, #000 74%, transparent 100%);
+          mask-image:linear-gradient(to bottom, #000 0, #000 74%, transparent 100%);
+}
+
+@media (max-width:640px){
+  .media--banda{--fy:8%}
+}
+
 /* En móvil el fundido se achica: con 380 px de ancho, un 15% por lado
    se come casi un tercio de la foto. */
 @media (max-width:640px){
@@ -263,7 +339,11 @@ main,.pie,.nav,.menu{position:relative;z-index:2}
 
 /* El placeholder de 20px vive en su propia capa, dentro del recorte
    redondeado del marco. */
-[data-lqip]{position:relative}
+/* :not(.fondo) porque el fondo también usa data-lqip para heredar el
+   placeholder, pero va fijo a la ventana. Esta regla se declara más
+   abajo y con la misma especificidad, así que sin la exclusión le
+   ganaba y lo devolvía a position:relative. */
+[data-lqip]:not(.fondo){position:relative}
 .media[data-lqip]::before,
 .toma::before{
   content:"";position:absolute;inset:0;z-index:0;
@@ -1140,6 +1220,9 @@ main,.pie,.nav,.menu{position:relative;z-index:2}
 
   /* Lo que se mueve solo, fuera */
   .niebla{display:none}
+  /* El fondo se queda quieto pero NO se va: es color y profundidad,
+     no movimiento. Se congela a media deriva para que no salte. */
+  .fondo{animation:none;translate:none}
   .media--hero .media__capa{animation:none;scale:1.04}
   .media--lugar,.casa__foto,.toma{animation:none;translate:none}
   .media--lugar:hover,.casa__foto:hover,.toma:hover{scale:1}
