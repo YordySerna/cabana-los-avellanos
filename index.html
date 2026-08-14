@@ -29,7 +29,7 @@
   <style>
     .preloader,.niebla{display:none !important}
     [data-rev],[data-split],.hero__type>*{opacity:1 !important;transform:none !important;filter:none !important;clip-path:none !important}
-    .media__capa--borrosa{display:none}
+    .media--lugar,.casa__foto,.toma{animation:none !important}
     .galeria__pista{overflow-x:auto}
   </style>
 </noscript>
@@ -58,6 +58,14 @@
      oscuro es un cross-fade real, no un salto.
      El canvas de niebla va encima del telón y debajo del contenido.
      ════════════════════════════════════════════════════════════════ -->
+<!-- La estrella se dibuja UNA vez y cada <use> la reaprovecha:
+     20 estrellas en la página pesan lo que una. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="estrella" viewBox="0 0 24 24">
+    <path d="M12 2.6l2.94 5.96 6.58.96-4.76 4.64 1.12 6.55L12 17.62 6.12 20.71l1.12-6.55L2.48 9.52l6.58-.96z"/>
+  </symbol>
+</svg>
+
 <canvas class="niebla" id="niebla" aria-hidden="true"></canvas>
 
 <div class="preloader" id="preloader" aria-hidden="true">
@@ -137,16 +145,12 @@
     </div>
   </div>
 
-  <!-- Dos capas de la MISMA foto: la borrosa se pre-rasteriza una vez
-       y el scroll sólo cruza opacidades. Ver nota en site.js. -->
   <figure class="media media--hero" data-lqip="cabana-primavera" data-parallax="0.18">
     <img class="media__capa" src="assets/img/cabana-primavera.jpg"
          srcset="assets/img/cabana-primavera-sm.jpg 423w, assets/img/cabana-primavera.jpg 682w"
          sizes="(max-width:1024px) 100vw, 54vw"
          alt="La cabaña de dos aguas vista entre rododendros blancos en flor, en primavera."
          width="682" height="606" fetchpriority="high" decoding="async">
-    <img class="media__capa media__capa--borrosa" src="assets/img/cabana-primavera.jpg"
-         alt="" aria-hidden="true" width="682" height="606" decoding="async">
     <span class="media__velo" aria-hidden="true"></span>
   </figure>
 
@@ -188,8 +192,6 @@
          sizes="(max-width:900px) 88vw, 36vw"
          alt="Letrero de madera pintado a mano que dice Cabaña y Vivero Los Avellanos, colgado en el acceso."
          width="678" height="598" loading="lazy" decoding="async">
-    <img class="media__capa media__capa--borrosa" src="assets/img/letrero.jpg"
-         alt="" aria-hidden="true" width="678" height="598" loading="lazy" decoding="async">
     <figcaption>El letrero lo pintaron acá. Sigue colgado en la entrada.</figcaption>
   </figure>
 </section>
@@ -203,8 +205,6 @@
          sizes="100vw"
          alt="Gallinas sueltas alimentándose en el patio del campo, con vacas al fondo y una persona con manta tradicional."
          width="1129" height="596" loading="lazy" decoding="async">
-    <img class="media__capa media__capa--borrosa" src="assets/img/campo-animales.jpg"
-         alt="" aria-hidden="true" width="1129" height="596" loading="lazy" decoding="async">
     <span class="media__velo media__velo--banda" aria-hidden="true"></span>
   </figure>
 
@@ -510,22 +510,90 @@
 
 
 <!-- ═══════════ 8 · RESEÑAS — claro ═══════════
-     ⚠ CONTENIDO DE MUESTRA. Reemplazar por reseñas reales
-     (Airbnb / Booking / Google) antes de publicar. -->
+     ⚠ CONTENIDO DE MUESTRA. El texto, los nombres y la nota de 5,0 son
+     de relleno para ver el diseño: NO son reseñas reales. Reemplazar
+     por las de Airbnb / Booking / Google antes de publicar, y ajustar
+     el número de .puntaje__num con el promedio verdadero. -->
 <section class="resenas" data-tema="claro" aria-label="Reseñas">
   <p class="ojo" data-rev><span class="ojo__num">06</span> Quienes vinieron</p>
 
+  <div class="puntaje" data-rev>
+    <div>
+      <div class="puntaje__cifra">
+        <span class="puntaje__num">5,0</span>
+        <span class="puntaje__de">de 5,0</span>
+      </div>
+    </div>
+    <div>
+      <span class="estrellas estrellas--lg" role="img" aria-label="5 de 5 estrellas">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#estrella"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#estrella"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#estrella"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#estrella"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#estrella"/></svg>
+      </span>
+      <p class="puntaje__meta">Valoración de quienes se quedaron en <b>Los Avellanos</b></p>
+    </div>
+  </div>
+
   <figure class="resena" data-rev>
+    <span class="resena__comilla" aria-hidden="true">”</span>
+    <span class="estrellas" role="img" aria-label="5 de 5 estrellas">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#estrella"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#estrella"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#estrella"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#estrella"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#estrella"/></svg>
+    </span>
     <blockquote><p>Texto de la reseña real, en las palabras del huésped. Dos o tres líneas bastan.</p></blockquote>
-    <figcaption><span class="resena__quien">Nombre del huésped</span><span class="resena__meta">Ciudad · Mes 20XX</span></figcaption>
+    <div class="resena__quien">
+      <span class="resena__inicial" aria-hidden="true">N</span>
+      <span class="resena__id">
+        <span class="resena__nombre">Nombre del huésped</span>
+        <span class="resena__meta">Ciudad · Mes 20XX</span>
+      </span>
+    </div>
   </figure>
 
   <figure class="resena" data-rev>
+    <span class="resena__comilla" aria-hidden="true">”</span>
+    <span class="estrellas" role="img" aria-label="5 de 5 estrellas">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#estrella"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#estrella"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#estrella"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#estrella"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#estrella"/></svg>
+    </span>
     <blockquote><p>Segunda reseña real. Conviene dejar la que menciona algo concreto: la estufa, el silencio, el camino.</p></blockquote>
-    <figcaption><span class="resena__quien">Nombre del huésped</span><span class="resena__meta">Ciudad · Mes 20XX</span></figcaption>
+    <div class="resena__quien">
+      <span class="resena__inicial" aria-hidden="true">N</span>
+      <span class="resena__id">
+        <span class="resena__nombre">Nombre del huésped</span>
+        <span class="resena__meta">Ciudad · Mes 20XX</span>
+      </span>
+    </div>
   </figure>
 
-  <p class="resenas__nota" data-rev>Espacio reservado para reseñas verificadas.</p>
+  <figure class="resena" data-rev>
+    <span class="resena__comilla" aria-hidden="true">”</span>
+    <span class="estrellas" role="img" aria-label="5 de 5 estrellas">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#estrella"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#estrella"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#estrella"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#estrella"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#estrella"/></svg>
+    </span>
+    <blockquote><p>Tercera reseña. Si sólo tienes dos, borra este bloque entero y las otras dos se reparten el ancho solas.</p></blockquote>
+    <div class="resena__quien">
+      <span class="resena__inicial" aria-hidden="true">N</span>
+      <span class="resena__id">
+        <span class="resena__nombre">Nombre del huésped</span>
+        <span class="resena__meta">Ciudad · Mes 20XX</span>
+      </span>
+    </div>
+  </figure>
+
+  <p class="resenas__nota" data-rev>Reseñas de muestra — pendientes de reemplazo por las verificadas.</p>
 </section>
 
 </main>

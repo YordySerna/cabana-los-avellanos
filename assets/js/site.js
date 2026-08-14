@@ -37,9 +37,13 @@
   const TEMAS = {
     oscuro: { bg:'#0E1310', ink:'#EFE9DC', ink2:'#99A08D', acento:'#D8C9AE',
               fill:'rgba(239,233,220,.07)', fill2:'rgba(239,233,220,.14)',
+              borde:'rgba(239,233,220,.14)', bordeVivo:'rgba(239,233,220,.30)',
+              sombra:'rgba(0,0,0,.55)', estrella:'#D9A441',
               niebla:[[128,146,104],[168,80,58],[96,116,88]], alfa:.55 },
     claro:  { bg:'#F4F0E6', ink:'#14170F', ink2:'#5C6353', acento:'#7A5433',
               fill:'rgba(20,23,15,.05)',   fill2:'rgba(20,23,15,.10)',
+              borde:'rgba(20,23,15,.12)',  bordeVivo:'rgba(20,23,15,.26)',
+              sombra:'rgba(20,23,15,.16)', estrella:'#9C6B14',
               niebla:[[116,132,100],[168,80,58],[150,138,112]], alfa:.30 }
   };
 
@@ -56,6 +60,10 @@
     raiz.style.setProperty('--fill', t.fill);
     raiz.style.setProperty('--fill2', t.fill2);
     raiz.style.setProperty('--acento', t.acento);
+    raiz.style.setProperty('--borde', t.borde);
+    raiz.style.setProperty('--borde-vivo', t.bordeVivo);
+    raiz.style.setProperty('--sombra', t.sombra);
+    raiz.style.setProperty('--estrella', t.estrella);
     const meta = $('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', t.bg);
     niebla.tenirA(t.niebla, t.alfa);   // la niebla acompaña al tema
@@ -315,21 +323,13 @@
       });
     });
 
-    /* — 7.f HERO: ken burns + desenfoque progresivo al salir.
-         El desenfoque NO anima filter: cruza la opacidad de la capa
-         ya desenfocada. El navegador sólo compone, no repinta. */
-    const heroNitida = $('.media--hero .media__capa:not(.media__capa--borrosa)');
-    const heroBorrosa = $('.media--hero .media__capa--borrosa');
-
-    if (heroNitida) {
-      gsap.fromTo(heroNitida, { scale: 1.04 }, {
+    /* — 7.f HERO: ken burns lento.
+         El zoom va en `scale` como propiedad independiente, no dentro
+         de transform: así no choca con nada más que toque la foto. */
+    const heroFoto = $('.media--hero .media__capa');
+    if (heroFoto) {
+      gsap.fromTo(heroFoto, { scale: 1.04 }, {
         scale: 1.16, duration: 24, ease: 'sine.inOut', yoyo: true, repeat: -1
-      });
-    }
-    if (heroBorrosa) {
-      gsap.to(heroBorrosa, {
-        opacity: 1, ease: 'none',
-        scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true }
       });
     }
     // El texto del hero se va antes que la foto: da sensación de capas
@@ -337,48 +337,6 @@
       yPercent: -14, opacity: 0, ease: 'none',
       scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom 30%', scrub: true }
     });
-
-    /* — 7.g FUSIÓN AL SCROLL —
-         Nítida cuando está centrada, difuminada al entrar y al salir.
-         Se cruza la OPACIDAD de la capa ya desenfocada; nunca se anima
-         filter:blur(), que obligaría a repintar la foto entera en cada
-         frame. Por el mismo motivo la máscara de los bordes es fija:
-         animar los topes del gradiente re-rasteriza la máscara y es
-         justo el tipo de coste que este sitio evita.
-
-         `tope` es cuánto llega a desenfocarse en los extremos: 1 en la
-         banda (protagonista, se difumina del todo) y algo menos en las
-         fotos laterales, que si se van del todo dejan un hueco. */
-    function fundirAlScroll(selMarco, selTrigger, tope) {
-      const marco = $(selMarco);
-      if (!marco) return;
-      const borrosa = $('.media__capa--borrosa', marco);
-      if (!borrosa) return;
-
-      // UN SOLO timeline con dos tramos, no dos tweens sueltos.
-      // Con dos tweens sobre la misma propiedad, el segundo captura su
-      // valor inicial cuando el primero ya lo dejó en el tope: acaba
-      // animando tope→tope y, como se renderiza después, pisa al
-      // primero y el desenfoque se queda clavado.
-      gsap.timeline({
-        defaults: { ease: 'none', duration: 1 },
-        scrollTrigger: {
-          trigger: selTrigger,
-          start: 'top bottom',   // asoma por abajo
-          end: 'bottom top',     // termina de salir por arriba
-          scrub: true
-        }
-      })
-      .fromTo(borrosa, { opacity: tope }, { opacity: 0 })  // entrando: se aclara
-      .to(borrosa, { opacity: tope });                     // saliendo: se difumina
-    }
-
-    fundirAlScroll('.media--banda', '.banda', 1);
-    // El disparador es la SECCIÓN, no la propia figura: a .media--lugar
-    // la mueve el parallax, y usar como referencia un elemento que tú
-    // mismo estás desplazando es medición circular — ScrollTrigger
-    // calcula posiciones sobre un objeto que cambia de sitio.
-    fundirAlScroll('.media--lugar', '.lugar', 0.9);
 
     // Parallax interno de la banda: las capas se mueven DENTRO del marco,
     // así la foto no viaja pegada al bloque y gana profundidad.

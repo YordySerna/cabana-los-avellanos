@@ -30,6 +30,14 @@
    sólo en texto que va sobre el fondo de la página; el texto que va
    encima de una foto sigue usando --trigo fijo. */
 @property --acento{ syntax:'<color>'; inherits:true; initial-value:#D8C9AE }
+/* Borde y sombra de las tarjetas: también cambian con el tema. Sobre
+   el bosque el borde es un hilo de luz; sobre el hueso, una sombra. */
+@property --borde     { syntax:'<color>'; inherits:true; initial-value:rgba(239,233,220,.14) }
+@property --borde-vivo{ syntax:'<color>'; inherits:true; initial-value:rgba(239,233,220,.30) }
+@property --sombra    { syntax:'<color>'; inherits:true; initial-value:rgba(0,0,0,.55) }
+/* La estrella también cambia: el ámbar brilla sobre el bosque, pero
+   sobre el hueso se apaga (medía 1,79:1). En claro va un ocre oscuro. */
+@property --estrella  { syntax:'<color>'; inherits:true; initial-value:#D9A441 }
 
 :root{
   --bg:#0E1310;
@@ -38,11 +46,18 @@
   --fill:rgba(239,233,220,.07);
   --fill2:rgba(239,233,220,.14);
   --acento:#D8C9AE;
+  --borde:rgba(239,233,220,.14);
+  --borde-vivo:rgba(239,233,220,.30);
+  --sombra:rgba(0,0,0,.55);
+
+  /* Radio de las tarjetas de foto */
+  --r-foto:clamp(10px,1.1vw,16px);
 
   /* El acento no cambia con el tema: es la constante del sitio */
   --oxido:#A8503A;
   --oxido-vivo:#C0674A;
   --trigo:#D8C9AE;
+  --estrella:#D9A441;
 
   --serif:"Fraunces",Georgia,"Times New Roman",serif;
   --sans:"Karla","Segoe UI",Helvetica,sans-serif;
@@ -65,7 +80,9 @@
   /* La transición que hace el cross-fade entre secciones */
   transition:--bg 1.05s var(--ease-suave), --ink 1.05s var(--ease-suave),
              --ink2 1.05s var(--ease-suave), --fill 1.05s var(--ease-suave),
-             --fill2 1.05s var(--ease-suave), --acento 1.05s var(--ease-suave);
+             --fill2 1.05s var(--ease-suave), --acento 1.05s var(--ease-suave),
+             --borde 1.05s var(--ease-suave), --borde-vivo 1.05s var(--ease-suave),
+             --sombra 1.05s var(--ease-suave), --estrella 1.05s var(--ease-suave);
 }
 
 /* ─── Base ───────────────────────────────────────────────────────── */
@@ -186,63 +203,29 @@ main,.pie,.nav,.menu{position:relative;z-index:2}
 .btn--texto:hover svg{transform:translateY(4px)}
 
 /* ══════════════════════════════════════════════════════════════════
-   FOTOS — SISTEMA DE DISOLUCIÓN
+   FOTOS — TARJETAS
    ──────────────────────────────────────────────────────────────────
-   Las fotos no viven dentro de un recuadro: se disuelven en el fondo.
+   Las fotos son tarjetas: esquinas suaves, un borde fino y una sombra
+   amplia que las despega del fondo. Nada de desenfoque.
 
-   Cómo funciona:
-   · Cada sección declara --mascara (un gradiente). Todo lo que forma
-     la foto —capa nítida, capa borrosa, velo y placeholder— recibe
-     ESA MISMA máscara, así se desvanecen juntos y nunca aparece el
-     borde recto de una de las piezas.
-   · La máscara va en las CAPAS, nunca en el <figure>. Los figure de
-     "El lugar", "La casa" y la galería llevan un <figcaption> dentro,
-     y enmascarar el contenedor difuminaría también ese texto.
-   · Al volverse transparente, la foto deja ver el fondo de la página
-     (--bg). Como --bg interpola con el tema, la fusión acierta el
-     color sola, sin hardcodear ningún hex: es la razón principal para
-     usar mask-image y no un velo de color encima.
+   El detalle que hace que todo esto conviva sin pelearse:
+   `translate`, `scale` y `transform` son TRES propiedades distintas y
+   se componen en ese orden. Así la flotación usa `translate`, el zoom
+   del hover usa `scale`, y GSAP sigue escribiendo `transform` para el
+   parallax — ninguna pisa a la otra. Con un solo `transform` para los
+   tres efectos habría que elegir uno.
    ══════════════════════════════════════════════════════════════════ */
 
-.media{position:relative;overflow:hidden;margin:0;--mascara:none}
+.media{position:relative;overflow:hidden;margin:0}
 
 .media__capa{
   position:absolute;inset:0;width:100%;height:100%;
   object-fit:cover;filter:var(--grade);
 }
-/* La capa desenfocada se rasteriza UNA vez; el scroll sólo la cruza.
-   Va más escalada que la nítida para que el desenfoque nazca "fuera"
-   del marco: el recorte de overflow nunca se ve porque la máscara ya
-   apagó esa zona. */
-.media__capa--borrosa{
-  filter:var(--grade) blur(24px) saturate(.8);
-  transform:scale(1.18);
-  opacity:0;
-  will-change:opacity;
-}
 .media__velo{position:absolute;inset:0;pointer-events:none}
 
-/* Una sola declaración para todas las piezas enmascarables.
-   Con --mascara:none esto no hace nada, así que es inofensivo para
-   los elementos que no participan del sistema. */
-.media__capa,
-.media__velo,
-.media[data-lqip]::before,
-.casa__foto img,
-.toma img,
-.toma::before,
-.toma::after{
-  -webkit-mask-image:var(--mascara);
-          mask-image:var(--mascara);
-  -webkit-mask-size:100% 100%;
-          mask-size:100% 100%;
-  -webkit-mask-repeat:no-repeat;
-          mask-repeat:no-repeat;
-}
-
-/* El placeholder de 20px pasa a una capa propia (antes era fondo del
-   <figure>). Así recibe la misma máscara que la foto; si siguiera de
-   fondo, su rectángulo asomaría justo en el borde difuminado. */
+/* El placeholder de 20px vive en su propia capa, dentro del recorte
+   redondeado del marco. */
 [data-lqip]{position:relative}
 .media[data-lqip]::before,
 .toma::before{
@@ -252,63 +235,54 @@ main,.pie,.nav,.menu{position:relative;z-index:2}
 }
 .toma img{position:relative;z-index:1}
 
-/* El blur-up gobierna SÓLO la capa nítida.
-   La capa borrosa la maneja GSAP con scrub: si heredara esta
-   transición de .9s, cada valor que escribe GSAP se transicionaría, y
-   el desenfoque llegaría siempre tarde — arrastrándose detrás de la
-   rueda en vez de seguirla. De ahí el :not() y el transition:none. */
-[data-lqip] .media__capa:not(.media__capa--borrosa),
-[data-lqip] > img:not(.media__capa--borrosa){
-  opacity:0;transition:opacity .9s var(--ease-suave);
-}
-[data-lqip] .media__capa.cargada:not(.media__capa--borrosa),
-[data-lqip] > img.cargada:not(.media__capa--borrosa){opacity:1}
+[data-lqip] .media__capa,
+[data-lqip] > img{opacity:0;transition:opacity .9s var(--ease-suave)}
+[data-lqip] .media__capa.cargada,
+[data-lqip] > img.cargada{opacity:1}
 
-.media__capa--borrosa{transition:none}
-
-/* Revelado por máscara: la foto se descubre desde abajo */
+/* Revelado: la foto se descubre desde abajo */
 [data-revela]{clip-path:inset(0 0 100% 0)}
 
 
-/* ─── Máscaras por sección ───────────────────────────────────────── */
-
-/* HERO — la elipse está corrida a la derecha para que el lado que
-   toca la tipografía sea el que más se disuelve. La foto se sale del
-   marco y se pierde por la izquierda y por abajo. */
-.media--hero{
-  --mascara:radial-gradient(138% 128% at 74% 38%,
-              #000 32%, rgba(0,0,0,.74) 62%, rgba(0,0,0,.28) 82%, transparent 96%);
-}
-
-/* BANDA — a sangre de lado a lado: se desvanece sólo arriba y abajo,
-   fundiéndose con las secciones vecinas. */
-.media--banda{
-  --mascara:linear-gradient(to bottom,
-              transparent 0%, rgba(0,0,0,.55) 8%, #000 22%,
-              #000 74%, rgba(0,0,0,.5) 92%, transparent 100%);
-}
-
-/* EL LUGAR — fade lateral fuerte: es la que más se veía como recuadro. */
-.media--lugar{
-  --mascara:linear-gradient(90deg,
-              transparent 0%, rgba(0,0,0,.45) 7%, #000 20%,
-              #000 80%, rgba(0,0,0,.45) 93%, transparent 100%);
-}
-
-/* LA CASA — misma idea, algo más contenida porque la foto es vertical
-   y va fijada mientras el texto corre al lado. */
-.casa__foto{
-  --mascara:linear-gradient(90deg,
-              transparent 0%, rgba(0,0,0,.5) 6%, #000 17%,
-              #000 83%, rgba(0,0,0,.5) 94%, transparent 100%);
-}
-
-/* GALERÍA — apenas un suavizado: en el carril las tomas deben seguir
-   leyéndose como piezas distintas, no fundirse entre sí. */
+/* ─── La tarjeta ─────────────────────────────────────────────────── */
+/* Se aplica a las fotos de contenido. El hero y la banda quedan a
+   sangre: son fondo estructural, no piezas sueltas sobre la página. */
+.media--lugar,
+.casa__foto,
 .toma{
-  --mascara:linear-gradient(90deg,
-              transparent 0%, #000 4%, #000 96%, transparent 100%);
+  border-radius:var(--r-foto);
+  border:1px solid var(--borde);
+  box-shadow:
+    0 2px 6px -2px var(--sombra),
+    0 22px 48px -18px var(--sombra);
+  scale:1;
+  animation:flotar 7s ease-in-out infinite;
+  animation-delay:var(--fd,0s);
+  transition:scale .55s var(--ease), box-shadow .55s var(--ease), border-color .55s var(--ease);
 }
+
+.media--lugar:hover,
+.casa__foto:hover,
+.toma:hover{
+  scale:1.02;
+  border-color:var(--borde-vivo);
+  box-shadow:
+    0 4px 12px -2px var(--sombra),
+    0 34px 66px -20px var(--sombra);
+}
+
+/* Flotación: 8px en 7 segundos. Tiene que leerse como respiración,
+   no como rebote — si se nota, está mal calibrada. */
+@keyframes flotar{
+  0%,100%{translate:0 0}
+  50%    {translate:0 -8px}
+}
+
+/* Desfase para que las tomas del carril no suban y bajen en bloque */
+.toma:nth-child(3n+2){--fd:-2.3s}
+.toma:nth-child(3n+3){--fd:-4.6s}
+.casa__foto{--fd:-1.5s}
+.media--lugar{--fd:-3.2s}
 
 /* ─── Revelados ──────────────────────────────────────────────────── */
 [data-rev]{opacity:0;transform:translate3d(0,28px,0);filter:blur(7px)}
@@ -522,7 +496,6 @@ main,.pie,.nav,.menu{position:relative;z-index:2}
 }
 .media--banda{grid-area:1/1;height:100%}
 .media--banda .media__capa{object-position:center 42%;filter:var(--grade) brightness(.72) contrast(1.1)}
-.media--banda .media__capa--borrosa{filter:var(--grade) brightness(.72) contrast(1.1) blur(22px)}
 .media__velo--banda{
   background:linear-gradient(to top,rgba(11,15,10,.94) 0%,rgba(11,15,10,.3) 45%,rgba(11,15,10,.5) 100%);
 }
@@ -557,6 +530,10 @@ main,.pie,.nav,.menu{position:relative;z-index:2}
 .galeria__carril{
   display:flex;align-items:center;gap:clamp(1rem,2.6vw,2.8rem);
   padding-inline:var(--margen);width:max-content;
+  /* Aire arriba y abajo: la pista recorta en vertical (overflow-y:hidden
+     para que no aparezca una barra), así que sin este colchón la
+     flotación de −8px y la sombra de 48px se verían cortadas. */
+  padding-block:clamp(2rem,3.5vw,3.2rem);
 }
 /* Sin background-color: un relleno sólido volvería a dibujar el
    rectángulo justo donde la máscara apaga la foto. */
@@ -790,22 +767,78 @@ main,.pie,.nav,.menu{position:relative;z-index:2}
 .form__aviso.ok{color:var(--acento)}
 
 /* ══════════ 8 · RESEÑAS ══════════ */
-.resenas{padding:var(--aire) var(--margen);display:grid;grid-template-columns:repeat(12,1fr);gap:clamp(2rem,4vw,4rem)}
-.resenas .ojo{grid-column:1 / -1}
-.resena{grid-column:span 6;display:flex;flex-direction:column;gap:1.4rem}
-.resena:nth-of-type(2){margin-top:clamp(1rem,5vw,4rem)}
+.resenas{padding:var(--aire) var(--margen);display:grid;grid-template-columns:repeat(12,1fr);gap:clamp(1.4rem,2.6vw,2.2rem)}
+.resenas .ojo{grid-column:1 / -1;margin-bottom:0}
+
+/* — Estrellas — */
+.estrellas{display:inline-flex;gap:3px;line-height:1}
+.estrellas svg{
+  width:16px;height:16px;fill:var(--estrella);
+  filter:drop-shadow(0 1px 2px rgba(0,0,0,.28));
+}
+.estrellas--lg svg{width:22px;height:22px}
+
+/* — Cabecera con el puntaje — */
+.puntaje{
+  grid-column:1 / -1;
+  display:flex;flex-wrap:wrap;align-items:center;gap:clamp(1rem,3vw,2.6rem);
+  padding:clamp(1.2rem,2.6vw,1.8rem) clamp(1.2rem,2.6vw,2rem);
+  border-radius:var(--r-foto);
+  border:1px solid var(--borde);
+  background:var(--fill);
+  margin-bottom:clamp(.6rem,2vw,1.4rem);
+}
+.puntaje__cifra{display:flex;align-items:baseline;gap:.5rem}
+.puntaje__num{
+  font-family:var(--serif);font-weight:300;font-size:clamp(2.4rem,5vw,3.4rem);
+  line-height:.9;letter-spacing:-.03em;color:var(--ink);
+}
+.puntaje__de{font-size:.74rem;letter-spacing:.18em;text-transform:uppercase;color:var(--ink2)}
+.puntaje__meta{margin-top:.5rem;font-size:.8rem;color:var(--ink2)}
+.puntaje__meta b{color:var(--ink);font-weight:500}
+
+/* — Tarjeta de reseña — */
+.resena{
+  grid-column:span 4;
+  display:flex;flex-direction:column;gap:1rem;
+  padding:clamp(1.4rem,2.6vw,1.9rem);
+  border-radius:var(--r-foto);
+  border:1px solid var(--borde);
+  background:var(--fill);
+  position:relative;overflow:hidden;
+  scale:1;
+  transition:scale .5s var(--ease), box-shadow .5s var(--ease), border-color .5s var(--ease);
+}
+.resena:hover{
+  scale:1.015;
+  border-color:var(--borde-vivo);
+  box-shadow:0 3px 10px -3px var(--sombra), 0 26px 52px -20px var(--sombra);
+}
+/* La comilla grande de fondo, como marca de agua */
+.resena__comilla{
+  position:absolute;top:-.15em;right:.35rem;
+  font-family:var(--serif);font-weight:700;font-size:6rem;line-height:1;
+  color:var(--oxido);opacity:.12;pointer-events:none;user-select:none;
+}
 .resena blockquote p{
   font-family:var(--serif);font-weight:300;font-style:italic;
-  font-size:clamp(1.3rem,2.4vw,1.95rem);line-height:1.3;letter-spacing:-.02em;
-  font-variation-settings:"SOFT" 60,"WONK" 1,"opsz" 80;color:var(--ink);
+  font-size:clamp(1.02rem,1.5vw,1.18rem);line-height:1.5;letter-spacing:-.01em;
+  font-variation-settings:"SOFT" 60,"WONK" 1,"opsz" 40;color:var(--ink);
+  position:relative;
 }
-.resena blockquote p::before{content:"«";color:var(--oxido-vivo);margin-right:.15em}
-.resena blockquote p::after{content:"»";color:var(--oxido-vivo);margin-left:.1em}
-.resena figcaption{display:flex;flex-direction:column;gap:.2rem;padding-left:1.1rem;position:relative}
-.resena figcaption::before{content:"";position:absolute;left:0;top:.2rem;bottom:.2rem;width:3px;background:var(--oxido)}
-.resena__quien{font-size:.85rem;letter-spacing:.06em}
-.resena__meta{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ink2)}
-.resenas__nota{grid-column:1 / -1;font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ink2)}
+.resena__quien{display:flex;align-items:center;gap:.8rem;margin-top:auto}
+.resena__inicial{
+  width:38px;height:38px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;
+  font-family:var(--serif);font-size:1rem;color:#F7F4EE;
+  background:var(--oxido);
+}
+.resena__id{display:flex;flex-direction:column;min-width:0}
+.resena__nombre{font-size:.9rem;letter-spacing:.02em;color:var(--ink)}
+.resena__meta{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);margin-top:.15rem}
+.resenas__nota{
+  grid-column:1 / -1;margin-top:.4rem;
+  font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ink2);
+}
 
 /* ══════════ PIE ══════════ */
 .pie{
@@ -862,19 +895,14 @@ main,.pie,.nav,.menu{position:relative;z-index:2}
   .media--lugar,.ubicacion__mapa{grid-column:8 / span 5}
   .cerca__fila{grid-template-columns:2.5rem 1fr auto}
   .cerca__desc{grid-column:2;grid-row:2;margin-top:.3rem}
+  /* De tres reseñas por fila a dos */
+  .resena{grid-column:span 6}
 }
 
 @media (max-width:1024px){
   .hero{grid-template-columns:1fr;align-items:end}
   .hero__type{grid-area:1/1;padding-bottom:clamp(5rem,14vh,8rem);max-width:none;z-index:3}
   .media--hero{grid-area:1/1;grid-column:1;height:100%}
-  /* A sangre completa: el radial de escritorio se leería como viñeta.
-     Acá la foto llega hasta los cantos y se disuelve hacia abajo, que
-     es donde se encuentra con la sección siguiente. */
-  .media--hero{
-    --mascara:linear-gradient(to bottom,
-                #000 0%, #000 62%, rgba(0,0,0,.72) 82%, transparent 100%);
-  }
   .media--hero .media__velo{
     background:
       linear-gradient(to top,rgba(11,15,10,.96) 8%,rgba(11,15,10,.55) 45%,rgba(11,15,10,.35) 100%),
@@ -894,13 +922,14 @@ main,.pie,.nav,.menu{position:relative;z-index:2}
   .lugar__cabeza,.lugar__texto,.media--lugar,
   .ubicacion__cabeza,.ubicacion__texto,.ubicacion__mapa,.resena{grid-column:1 / -1}
   .media--lugar{grid-row:auto;margin-top:2.5rem}
-  .media--lugar figcaption{position:static;padding:1rem 0 0;max-width:none;background:transparent}
   .ubicacion__mapa{grid-row:auto;aspect-ratio:4/3}
-  .resena:nth-of-type(2){margin-top:0}
 
   /* La galería deja de ser carril y pasa a pila editorial */
   .galeria__pista{overflow:visible;cursor:auto}
-  .galeria__carril{width:auto;flex-direction:column;align-items:stretch;gap:clamp(1.5rem,5vw,2.5rem)}
+  .galeria__carril{
+    width:auto;flex-direction:column;align-items:stretch;
+    gap:clamp(1.5rem,5vw,2.5rem);padding-block:1rem;
+  }
   .toma,.toma--alta,.toma--cuadro,.toma--ancha{width:auto;align-self:auto;margin-bottom:0}
   .toma--alta{aspect-ratio:4/5}
   .toma--cuadro{aspect-ratio:1/1}
@@ -949,9 +978,12 @@ main,.pie,.nav,.menu{position:relative;z-index:2}
   [data-revela]{clip-path:none !important}
   .linea>span,.pal>span{transform:none !important}
   .media--hero{clip-path:none !important}
-  .media__capa--borrosa{display:none}
   .hero__ojo,.hero__bajada,.hero__acciones,.hero__baja{opacity:1 !important;transform:none !important}
   .hero__ojo-linea{transform:scaleX(1) !important}
+  /* Se apaga la flotación y el zoom, pero la tarjeta conserva su
+     borde, su radio y su sombra: eso es forma, no movimiento. */
+  .media--lugar,.casa__foto,.toma{animation:none !important;translate:none !important}
+  .media--lugar:hover,.casa__foto:hover,.toma:hover{scale:1 !important}
 }
 
 @media print{
