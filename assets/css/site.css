@@ -259,26 +259,32 @@ main,.pie,.nav,.menu{position:relative;z-index:2}
 .media__velo{position:absolute;inset:0;pointer-events:none}
 
 /* ══════════════════════════════════════════════════════════════════
-   MARCO ÚNICO — todas las fotos van encapsuladas
+   MARCO ÚNICO — las fotos que son objetos
    ──────────────────────────────────────────────────────────────────
-   Antes había dos registros que no se mezclaban: hero, banda y lugar
-   se disolvían contra el fondo con máscaras de degradado, y galería y
-   casa iban en tarjeta. Al hacer scroll se leía como dos sitios
-   pegados: una foto sin canto y a los tres segundos otra con canto,
-   sombra y esquina redonda.
+   Antes había dos registros repartidos sin criterio: hero, banda y
+   lugar se disolvían contra el fondo con máscaras, y galería y casa
+   iban en tarjeta. Al hacer scroll se leía como dos sitios pegados.
 
-   Ahora hay una sola pieza. Toda foto es un objeto sobre la página:
-   esquina suave, un hilo de borde, una sombra que la despega del
-   verde y una flotación de 8 px que la mantiene viva. Cambiar el
-   marco es cambiar este bloque, no seis reglas repartidas.
+   Ahora la regla es una sola y se puede decir en una frase: **si la
+   foto es una pieza que se mira, va encapsulada; si la foto ES la
+   página, va a sangre**. Y hay exactamente dos fotos a sangre en todo
+   el sitio, las dos con texto encima:
 
-   Se fueron con esto las máscaras de degradado (--fx/--fy) y sus dos
-   media queries: un borde de 1px bajo una máscara se desvanece a la
-   mitad y se ve sucio, así que marco y máscara son excluyentes.
+     · la banda del campo, que cruza la ventana de lado a lado;
+     · el hero bajo 1024 px, donde la foto pasa a ser el fondo del
+       titular en vez de una columna al lado.
+
+   Todo lo demás —las nueve restantes— lleva esta cápsula: esquina
+   suave, un hilo de borde, una sombra que la despega del verde y una
+   flotación de 8 px que la mantiene viva. Cambiar el marco es cambiar
+   este bloque, no seis reglas repartidas.
+
+   Marco y máscara son excluyentes: un borde de 1px bajo una máscara de
+   degradado se desvanece a la mitad y se ve sucio. Por eso la banda
+   conserva su fundido vertical y no lleva canto.
    ══════════════════════════════════════════════════════════════════ */
 
 .media--hero,
-.media--banda,
 .media--lugar,
 .casa__foto,
 .toma{
@@ -303,7 +309,6 @@ main,.pie,.nav,.menu{position:relative;z-index:2}
 }
 
 .media--hero:hover,
-.media--banda:hover,
 .media--lugar:hover,
 .casa__foto:hover,
 .toma:hover{
@@ -326,13 +331,35 @@ main,.pie,.nav,.menu{position:relative;z-index:2}
 .toma:nth-child(3n+3){--fd:-4.6s}
 .casa__foto  {--fd:-1.5s}
 .media--lugar{--fd:-3.2s}
-.media--banda{--fd:-5.1s}
 .media--hero {--fd:-0.8s}
 
-/* La banda y el hero son piezas grandes: una escala del 2% en algo que
-   mide media pantalla se lee como un salto, no como un acercamiento. */
-.media--hero:hover,
-.media--banda:hover{scale:1.005}
+/* El hero es una pieza grande: una escala del 2% en algo que mide media
+   pantalla se lee como un salto, no como un acercamiento. */
+.media--hero:hover{scale:1.005}
+
+
+/* ─── Las dos fotos a sangre ──────────────────────────────────────
+   Cruzan la ventana de lado a lado y llevan el texto encima, así que
+   no son objetos: son el fondo de su sección. En vez de terminar en un
+   canto recto contra el verde, se apagan con un degradado.
+
+   El degradado va escrito ACÁ y no en una variable de :root. El motivo
+   costó encontrarlo: una custom property que contiene var(--fy) se
+   resuelve en el elemento donde se DECLARA. Si vive en :root, ahí --fy
+   no existe, toma el valor de respaldo y hereda ese resultado ya
+   cocinado hacia abajo. Declarado en la regla que lo usa, cada figura
+   resuelve su propio --fy. */
+.media--banda{
+  --fy:13%;
+  -webkit-mask-image:linear-gradient(to bottom,
+      transparent 0, #000 var(--fy), #000 calc(100% - var(--fy)), transparent 100%);
+          mask-image:linear-gradient(to bottom,
+      transparent 0, #000 var(--fy), #000 calc(100% - var(--fy)), transparent 100%);
+}
+/* con 380 px de alto útil, un 13% por lado se come demasiada foto */
+@media (max-width:640px){
+  .media--banda{--fy:8%}
+}
 
 /* El placeholder de 20px vive en su propia capa, dentro del recorte
    redondeado del marco. */
@@ -757,29 +784,21 @@ main,.pie,.nav,.menu{position:relative;z-index:2}
 }
 
 /* ══════════ 3 · BANDA ══════════ */
-/* La banda dejó de ir a sangre: el relleno de la sección es lo que la
-   convierte en pieza. Sin `overflow:hidden`, que ahora recortaría la
-   sombra contra el canto en móvil, donde el margen es de 1,35 rem y la
-   sombra cae 28 px. */
+/* La banda va a sangre: es la única sección donde la foto cruza la
+   ventana entera y el texto va encima. Sin relleno lateral y con
+   `overflow:hidden`, porque acá no hay sombra que recortar. */
 .banda{
   position:relative;min-height:clamp(30rem,88vh,50rem);
-  display:grid;align-items:end;isolation:isolate;color:#EFE9DC;
-  padding:clamp(2.5rem,7vh,5rem) var(--margen);
+  display:grid;align-items:end;overflow:hidden;isolation:isolate;color:#EFE9DC;
 }
-/* stretch y no height:100%: con `align-items:end` en la sección, el
-   100% se resolvía contra la caja de contenido y la fila quedaba 6 px
-   más alta, así que el texto sobresalía por abajo de la tarjeta. */
-.media--banda{grid-area:1/1;align-self:stretch}
+.media--banda{grid-area:1/1;height:100%}
 .media--banda .media__capa{object-position:center 42%;filter:var(--grade) brightness(.72) contrast(1.1)}
 .media__velo--banda{
   background:linear-gradient(to top,rgba(11,15,10,.94) 0%,rgba(11,15,10,.3) 45%,rgba(11,15,10,.5) 100%);
 }
-/* El texto vive DENTRO de la tarjeta, así que su relleno se cuenta
-   desde el canto de la foto y no desde el de la pantalla. */
 .banda__type{
-  grid-area:1/1;position:relative;z-index:2;align-self:end;
-  padding:var(--aire) clamp(1.6rem,4vw,4rem) clamp(2.4rem,5.5vh,3.8rem);
-  max-width:54rem;
+  grid-area:1/1;position:relative;z-index:2;
+  padding:var(--aire) var(--margen) clamp(3rem,7vh,5rem);max-width:54rem;
 }
 .banda__cita{
   font-family:var(--serif);font-weight:400;font-style:italic;
@@ -1281,10 +1300,10 @@ main,.pie,.nav,.menu{position:relative;z-index:2}
      no movimiento. Se congela a media deriva para que no salte. */
   .fondo{animation:none;translate:none}
   .media--hero .media__capa{animation:none;scale:1.04}
-  .media--hero,.media--banda,.media--lugar,.casa__foto,.toma{
+  .media--hero,.media--lugar,.casa__foto,.toma{
     animation:none;translate:none;
   }
-  .media--hero:hover,.media--banda:hover,.media--lugar:hover,
+  .media--hero:hover,.media--lugar:hover,
   .casa__foto:hover,.toma:hover{scale:1}
   .hero__baja-linea i{animation:none;transform:scaleX(1)}
 

@@ -36,11 +36,16 @@ Y abrir `http://localhost:8768`.
   pantalla completa. Su opacidad (`--fondo-alfa: 0.22`) **es un límite medido,
   no un gusto**: el promedio de la imagen es un oliva que sobre el verde
   aguanta hasta 0,275 sin bajar de AA. Se usa el 80% de ese techo.
-- **Todas las fotos van encapsuladas**: mismo radio, un hilo de borde con el
-  canto de arriba encendido, sombra en dos capas y una flotación de 8 px cada
-  7 s. Una sola pieza, un solo bloque de CSS. La única excepción es el hero en
-  pantallas de menos de 1024 px, donde la foto deja de ser un objeto y pasa a
-  ser el fondo del titular.
+- **Una regla para las fotos, y se dice en una frase**: si la foto es una pieza
+  que se mira, va encapsulada; si la foto *es* la página, va a sangre. Hay
+  exactamente dos a sangre, las dos con texto encima — la banda del campo, que
+  cruza la ventana de lado a lado, y el hero bajo 1024 px, donde la foto deja
+  de ser una columna al lado y pasa a ser el fondo del titular. Esas dos se
+  apagan con un degradado en vez de terminar en un canto recto. Las otras nueve
+  llevan la cápsula: mismo radio, un hilo de borde con el canto de arriba
+  encendido, sombra en dos capas y una flotación de 8 px cada 7 s.
+  Marco y máscara son excluyentes: un borde de 1px bajo una máscara se
+  desvanece a la mitad y se ve sucio.
 - **Las fotos caen y se acomodan**: entran desde arriba o desde un costado, se
   pasan unos píxeles y vuelven. Va con `@keyframes` y no con transición porque
   una transición sólo sabe ir de A a B en línea recta y no puede pasarse.
@@ -55,11 +60,12 @@ No son fotos originales: son capturas, y miden entre 507×514 y 1129×596. Para
 comparar, el hero de Certa Chile parte de 1600×900.
 
 Eso pone un techo al diseño. Una foto a sangre en una pantalla de 1920 px
-obliga a estirar 2,8× y se ve blanda, y no hay CSS que lo arregle. Por eso
-ninguna foto va a sangre: todas están encapsuladas y con aire alrededor, así
-que ninguna llega a estirarse más allá de su columna. Si algún día llegan las
-fotos originales del celular, se pueden regenerar los `assets/img` y recién ahí
-tiene sentido probar tamaños más grandes.
+obliga a estirar 2,8× y se ve blanda, y no hay CSS que lo arregle. Por eso sólo
+dos van a sangre, y las dos con el truco que lo disimula: sin un canto visible,
+el ojo no tiene contra qué medir la nitidez. Las demás están encapsuladas y con
+aire alrededor, así que ninguna se estira más allá de su columna. Si algún día
+llegan las fotos originales del celular, se pueden regenerar los `assets/img` y
+recién ahí tiene sentido probar tamaños más grandes.
 
 El grano de `body::after` está por lo mismo: unifica temperaturas y disimula
 el escalado.
