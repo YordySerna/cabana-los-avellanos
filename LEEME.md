@@ -5,7 +5,7 @@ Sitio estático de una sola página. HTML + CSS + JavaScript clásico, patrón I
 
 ```
 index.html          todo el contenido, escrito en el HTML
-assets/css/site.css estilos, temas claro/oscuro, fundido de las fotos
+assets/css/site.css estilos, el marco de las fotos, las entradas
 assets/css/lqip.css placeholders borrosos de 20px, generados desde las fotos
 assets/js/site.js   animaciones, calendario, galería, reserva
 assets/img/         fotos optimizadas (JPEG, con variante -sm para móvil)
@@ -26,19 +26,24 @@ Y abrir `http://localhost:8768`.
 
 ## Qué tiene
 
-- Alternancia de tema claro/oscuro por sección, interpolada con `@property`
-  y disparada por scroll: el cambio de color es un cross-fade, nunca un corte.
+- **Un solo ambiente**: el verde del bosque de arriba a abajo. La variación de
+  tono no la da cambiar de color por sección, sino las dos capas que van
+  detrás del contenido.
 - Niebla generativa en canvas (200×120 px reales, estirada y desenfocada por
   CSS) en vez de una librería de partículas.
 - Fondo con una foto del campo muy desenfocada, a la deriva. No descarga nada:
   reutiliza el placeholder de 20 px que `lqip.css` ya trae embebido, ampliado a
-  pantalla completa. Su opacidad la fija el tema y **es un límite medido, no un
-  gusto**: sobre el bosque aclara y aguanta hasta 0,275 sin bajar de AA, pero
-  sobre el hueso oscurece y el texto secundario se cae a 3,6:1 con sólo 0,30.
-  Los valores en uso (0,20 y 0,05) están al 80% de cada techo.
-- Las fotos estructurales (hero, banda, lugar) se apagan contra el fondo con
-  `mask-image`, en vez de terminar en un canto recto. Las de galería sí son
-  tarjetas, con marco y sombra. Son dos registros y no se mezclan.
+  pantalla completa. Su opacidad (`--fondo-alfa: 0.22`) **es un límite medido,
+  no un gusto**: el promedio de la imagen es un oliva que sobre el verde
+  aguanta hasta 0,275 sin bajar de AA. Se usa el 80% de ese techo.
+- **Todas las fotos van encapsuladas**: mismo radio, un hilo de borde con el
+  canto de arriba encendido, sombra en dos capas y una flotación de 8 px cada
+  7 s. Una sola pieza, un solo bloque de CSS. La única excepción es el hero en
+  pantallas de menos de 1024 px, donde la foto deja de ser un objeto y pasa a
+  ser el fondo del titular.
+- **Las fotos caen y se acomodan**: entran desde arriba o desde un costado, se
+  pasan unos píxeles y vuelven. Va con `@keyframes` y no con transición porque
+  una transición sólo sabe ir de A a B en línea recta y no puede pasarse.
 - Calendario de reservas propio, con rango de fechas, que arma el mensaje
   y lo abre directo en WhatsApp — sin backend ni motor de reservas.
 
@@ -50,18 +55,18 @@ No son fotos originales: son capturas, y miden entre 507×514 y 1129×596. Para
 comparar, el hero de Certa Chile parte de 1600×900.
 
 Eso pone un techo al diseño. Una foto a sangre en una pantalla de 1920 px
-obliga a estirar 2,8× y se ve blanda, y no hay CSS que lo arregle. Por eso el
-sistema actual **apaga los bordes contra el fondo**: sin un canto visible, el
-ojo no tiene contra qué medir la nitidez. Si algún día llegan las fotos
-originales del celular, se pueden regenerar los `assets/img` y recién ahí tiene
-sentido llevar el hero a sangre completa.
+obliga a estirar 2,8× y se ve blanda, y no hay CSS que lo arregle. Por eso
+ninguna foto va a sangre: todas están encapsuladas y con aire alrededor, así
+que ninguna llega a estirarse más allá de su columna. Si algún día llegan las
+fotos originales del celular, se pueden regenerar los `assets/img` y recién ahí
+tiene sentido probar tamaños más grandes.
 
 El grano de `body::after` está por lo mismo: unifica temperaturas y disimula
 el escalado.
 
 ### 2 · Nada se esconde sin la clase `.js`
 
-Todo estado previo a una animación (`[data-rev]`, `[data-revela]`, las líneas
+Todo estado previo a una animación (`[data-rev]`, `[data-entra]`, las líneas
 de los títulos, el blur-up de las fotos, el preloader) cuelga de `.js` en el
 CSS. Esa clase la pone un script en el `<head>`, y un temporizador la quita a
 los 2,5 s si `site.js` no dio señales de vida.
@@ -72,14 +77,20 @@ CDN y dejaba los estados ocultos en el CSS sin condición: 36 elementos en
 quedaba borroso y vacío, sin forma de recuperarse. Ese fue el bug que motivó
 esta versión.
 
-Dos trampas relacionadas, por si se vuelven a tocar las animaciones:
+Tres trampas relacionadas, por si se vuelven a tocar las animaciones:
 
-- Un elemento con `clip-path` a área cero **nunca** dispara
-  `IntersectionObserver`: se bloquea solo. Por eso `[data-revela]` se observa a
-  través de su `<section>`, nunca a sí mismo.
-- Una custom property que contiene `var(--algo)` se resuelve en el elemento
-  donde se **declara**. El degradado de la máscara está escrito en la regla que
-  lo usa y no en `:root` justamente por eso.
+- `clip-path` recorta la caja **entera**, y la sombra vive fuera de la caja.
+  Incluso quieto en `inset(0 0 0 0)` —el estado final— la sombra queda cortada
+  al ras del canto. Por eso las entradas se hacen con `transform` y no con
+  recortes. De paso desaparece la trampa vieja: un elemento recortado a área
+  cero **nunca** dispara `IntersectionObserver` y había que observar la
+  `<section>` que lo contenía.
+- `flotar` usa `translate`, el hover usa `scale` y la entrada usa `transform`.
+  Son tres propiedades distintas y se componen en ese orden, así que ninguna
+  pisa a la otra. Con un solo `transform` para las tres habría que elegir una.
+- La regla de la entrada declara **las dos** animaciones (`flotar` y la que
+  corresponda) en la misma lista. Si declarara sólo la de entrada, le ganaría
+  por especificidad a la del marco y la flotación no volvería a arrancar.
 
 ### Sobre `prefers-reduced-motion`
 

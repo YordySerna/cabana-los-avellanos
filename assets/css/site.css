@@ -8,10 +8,13 @@
        antes era una línea de 1px ahora es un relleno, un cambio de
        fondo o simplemente espacio.
 
-   2 · TEMA INTERPOLABLE. --bg/--ink están registrados con @property,
-       así que el navegador puede interpolarlos. Cada sección declara
-       data-tema y el JS cambia las variables: el paso de claro a
-       oscuro es un cross-fade continuo, nunca un corte.
+   2 · UN SOLO AMBIENTE. El sitio tenía dos temas —bosque oscuro y
+       hueso claro— alternándose sección por sección, con todo el
+       aparato de @property e interpolación para cruzarlos. Ahora hay
+       un solo fondo: el verde del bosque, de arriba a abajo. La
+       variación de tono la ponen la foto a la deriva y la niebla,
+       que ya estaban; no hacía falta cambiar de página a medio
+       scroll para conseguirla.
 
    3 · EL DESENFOQUE NO SE ANIMA. Animar filter:blur() por frame sobre
        una foto a sangre cuesta carísimo. En su lugar hay dos capas de
@@ -19,29 +22,12 @@
        sólo cruza opacidades: trabajo de compositor, no de pintura.
    ══════════════════════════════════════════════════════════════════ */
 
-/* ─── Variables de tema, registradas para poder interpolarse ─────── */
-@property --bg    { syntax:'<color>'; inherits:true; initial-value:#0E1310 }
-@property --ink   { syntax:'<color>'; inherits:true; initial-value:#EFE9DC }
-@property --ink2  { syntax:'<color>'; inherits:true; initial-value:#99A08D }
-@property --fill  { syntax:'<color>'; inherits:true; initial-value:rgba(239,233,220,.07) }
-@property --fill2 { syntax:'<color>'; inherits:true; initial-value:rgba(239,233,220,.14) }
-/* Acento tipográfico. TIENE que cambiar con el tema: el trigo crema
-   se lee perfecto sobre el bosque y desaparece sobre el hueso. Se usa
-   sólo en texto que va sobre el fondo de la página; el texto que va
-   encima de una foto sigue usando --trigo fijo. */
-@property --acento{ syntax:'<color>'; inherits:true; initial-value:#D8C9AE }
-/* Borde y sombra de las tarjetas: también cambian con el tema. Sobre
-   el bosque el borde es un hilo de luz; sobre el hueso, una sombra. */
-@property --borde     { syntax:'<color>'; inherits:true; initial-value:rgba(239,233,220,.14) }
-@property --borde-vivo{ syntax:'<color>'; inherits:true; initial-value:rgba(239,233,220,.30) }
-@property --sombra    { syntax:'<color>'; inherits:true; initial-value:rgba(0,0,0,.55) }
-/* La estrella también cambia: el ámbar brilla sobre el bosque, pero
-   sobre el hueso se apaga (medía 1,79:1). En claro va un ocre oscuro. */
-@property --estrella  { syntax:'<color>'; inherits:true; initial-value:#D9A441 }
-/* Opacidad del fondo a la deriva. Es <number> para que interpole junto
-   al resto del tema en vez de saltar en el cruce claro/oscuro. */
-@property --fondo-alfa{ syntax:'<number>'; inherits:true; initial-value:0.22 }
-
+/* ─── El ambiente: un solo verde ──────────────────────────────────
+   Ya no hay tema que cambiar, así que tampoco hace falta registrar
+   las variables con @property ni interpolarlas: son propiedades
+   personalizadas normales, escritas una vez. Se fueron con esto las
+   ~40 líneas de @property, el bloque de transition de :root y el
+   observador de secciones que las reescribía en vivo. */
 :root{
   --bg:#0E1310;
   --ink:#EFE9DC;
@@ -56,12 +42,15 @@
   /* Radio de las tarjetas de foto */
   --r-foto:clamp(10px,1.1vw,16px);
 
-  /* El acento no cambia con el tema: es la constante del sitio */
+  /* El acento no cambia: es la constante del sitio */
   --oxido:#A8503A;
   --oxido-vivo:#C0674A;
   --trigo:#D8C9AE;
   --estrella:#D9A441;
-  --fondo-alfa:0.20;
+  /* Opacidad de la foto a la deriva del fondo. El promedio de la
+     imagen es un oliva (104,97,83): sobre el bosque aclara apenas y
+     tolera hasta 0,275 sin bajar de AA. Se usa el 80% de ese techo. */
+  --fondo-alfa:0.22;
 
   --serif:"Cormorant Garamond",Georgia,"Times New Roman",serif;
   --sans:"Karla","Segoe UI",Helvetica,sans-serif;
@@ -78,16 +67,13 @@
 
   --ease:cubic-bezier(.16,1,.3,1);
   --ease-suave:cubic-bezier(.22,.61,.36,1);
+  /* La curva de "cae y se acomoda". El rebote no está acá sino en los
+     keyframes: una curva sola no puede pasarse y volver, y pasarse un
+     par de píxeles es justo lo que hace que se lea como que la pieza
+     se asentó en su lugar en vez de deslizarse hasta ahí. */
+  --ease-asienta:cubic-bezier(.19,.72,.24,1);
 
   --grade:saturate(.9) contrast(1.06) brightness(.985) sepia(.09);
-
-  /* La transición que hace el cross-fade entre secciones */
-  transition:--bg 1.05s var(--ease-suave), --ink 1.05s var(--ease-suave),
-             --ink2 1.05s var(--ease-suave), --fill 1.05s var(--ease-suave),
-             --fill2 1.05s var(--ease-suave), --acento 1.05s var(--ease-suave),
-             --borde 1.05s var(--ease-suave), --borde-vivo 1.05s var(--ease-suave),
-             --sombra 1.05s var(--ease-suave), --estrella 1.05s var(--ease-suave),
-             --fondo-alfa 1.05s var(--ease-suave);
 }
 
 /* ─── Base ───────────────────────────────────────────────────────── */
@@ -272,70 +258,81 @@ main,.pie,.nav,.menu{position:relative;z-index:2}
 }
 .media__velo{position:absolute;inset:0;pointer-events:none}
 
-/* ─── Las fotos que se disuelven ──────────────────────────────────
-   Hero, banda y lugar no son objetos sobre la página: son la página.
-   Se apagan contra el fondo por los costados en vez de terminar en un
-   canto recto. Como el borde deja de existir, estas tres NO llevan
-   marco ni sombra — un borde de 1px bajo una máscara se desvanece a
-   la mitad y se ve sucio.
+/* ══════════════════════════════════════════════════════════════════
+   MARCO ÚNICO — todas las fotos van encapsuladas
+   ──────────────────────────────────────────────────────────────────
+   Antes había dos registros que no se mezclaban: hero, banda y lugar
+   se disolvían contra el fondo con máscaras de degradado, y galería y
+   casa iban en tarjeta. Al hacer scroll se leía como dos sitios
+   pegados: una foto sin canto y a los tres segundos otra con canto,
+   sombra y esquina redonda.
 
-   El otro motivo es de resolución: las fotos miden ~680 px de origen.
-   Al no haber canto visible, el ojo no tiene contra qué medir la
-   nitidez y el escalado deja de notarse. */
-/* El degradado va escrito ACÁ y no en una variable de :root.
-   Motivo, que costó encontrarlo: una custom property que contiene
-   var(--fx) se resuelve en el elemento donde se DECLARA. Si el
-   degradado vive en :root, ahí --fx no existe, así que toma el valor
-   de respaldo y hereda ese resultado ya cocinado hacia abajo — el
-   --fx:15% del hero no cambiaba nada. Declarado en la regla que lo
-   usa, cada figura resuelve su propio --fx. */
+   Ahora hay una sola pieza. Toda foto es un objeto sobre la página:
+   esquina suave, un hilo de borde, una sombra que la despega del
+   verde y una flotación de 8 px que la mantiene viva. Cambiar el
+   marco es cambiar este bloque, no seis reglas repartidas.
+
+   Se fueron con esto las máscaras de degradado (--fx/--fy) y sus dos
+   media queries: un borde de 1px bajo una máscara se desvanece a la
+   mitad y se ve sucio, así que marco y máscara son excluyentes.
+   ══════════════════════════════════════════════════════════════════ */
+
 .media--hero,
 .media--banda,
-.media--lugar{
-  -webkit-mask-image:linear-gradient(to right,
-      transparent 0, #000 var(--fx), #000 calc(100% - var(--fx)), transparent 100%);
-          mask-image:linear-gradient(to right,
-      transparent 0, #000 var(--fx), #000 calc(100% - var(--fx)), transparent 100%);
-}
-.media--hero {--fx:15%}
-.media--banda{--fx:11%}
-.media--lugar{--fx:9%}
-
-/* ─── Corrección de eje: cada foto se funde por donde toca ────────
-   El fundido horizontal servía para el hero y para el lugar, que son
-   columnas dentro de la página. En la banda estaba al revés: va a
-   sangre de lado a lado, así que fundirla por los costados le dejaba
-   dos canaletas de fondo a los lados y, peor, dejaba los cantos de
-   arriba y abajo en corte recto contra las secciones vecinas.
-   Se le da el eje vertical, que es el que de verdad limita. */
-.media--banda{
-  --fy:13%;
-  -webkit-mask-image:linear-gradient(to bottom,
-      transparent 0, #000 var(--fy), #000 calc(100% - var(--fy)), transparent 100%);
-          mask-image:linear-gradient(to bottom,
-      transparent 0, #000 var(--fy), #000 calc(100% - var(--fy)), transparent 100%);
+.media--lugar,
+.casa__foto,
+.toma{
+  border-radius:var(--r-foto);
+  border:1px solid var(--borde);
+  /* El canto de arriba recibe la luz. Es lo que evita que el recuadro
+     se lea como una caja pegada y lo hace parecer un objeto con
+     volumen sobre el fondo. */
+  border-top-color:rgba(239,233,220,.26);
+  box-shadow:
+    0 2px 6px -2px var(--sombra),
+    0 22px 48px -18px var(--sombra);
+  /* La flotación usa `translate`, el hover usa `scale` y la entrada
+     usa `transform`. Son tres propiedades distintas y se componen en
+     ese orden, así que ninguna pisa a la otra. Con un solo transform
+     para las tres habría que elegir una. */
+  scale:1;
+  animation:flotar 7s ease-in-out infinite;
+  animation-delay:var(--fd,0s);
+  transition:scale .55s var(--ease), box-shadow .55s var(--ease),
+             border-color .55s var(--ease);
 }
 
-/* El hero terminaba en una línea recta contra la sección siguiente.
-   El fundido de abajo va en la CAPA DE FOTO, no en la figura: así el
-   velo queda sin enmascarar y conserva el oscurecido que hace legible
-   la tipografía encima. Dos máscaras en elementos anidados se componen
-   solas, sin necesidad de mask-composite (que Safari aún escribe
-   distinto). */
-.media--hero .media__capa{
-  -webkit-mask-image:linear-gradient(to bottom, #000 0, #000 74%, transparent 100%);
-          mask-image:linear-gradient(to bottom, #000 0, #000 74%, transparent 100%);
+.media--hero:hover,
+.media--banda:hover,
+.media--lugar:hover,
+.casa__foto:hover,
+.toma:hover{
+  scale:1.02;
+  border-color:var(--borde-vivo);
+  box-shadow:
+    0 4px 12px -2px var(--sombra),
+    0 34px 66px -20px var(--sombra);
 }
 
-@media (max-width:640px){
-  .media--banda{--fy:8%}
+/* Flotación: 8px en 7 segundos. Tiene que leerse como respiración,
+   no como rebote — si se nota, está mal calibrada. */
+@keyframes flotar{
+  0%,100%{translate:0 0}
+  50%    {translate:0 -8px}
 }
 
-/* En móvil el fundido se achica: con 380 px de ancho, un 15% por lado
-   se come casi un tercio de la foto. */
-@media (max-width:640px){
-  .media--hero,.media--banda,.media--lugar{--fx:7%}
-}
+/* Desfase para que las piezas no suban y bajen en bloque */
+.toma:nth-child(3n+2){--fd:-2.3s}
+.toma:nth-child(3n+3){--fd:-4.6s}
+.casa__foto  {--fd:-1.5s}
+.media--lugar{--fd:-3.2s}
+.media--banda{--fd:-5.1s}
+.media--hero {--fd:-0.8s}
+
+/* La banda y el hero son piezas grandes: una escala del 2% en algo que
+   mide media pantalla se lee como un salto, no como un acercamiento. */
+.media--hero:hover,
+.media--banda:hover{scale:1.005}
 
 /* El placeholder de 20px vive en su propia capa, dentro del recorte
    redondeado del marco. */
@@ -362,49 +359,6 @@ main,.pie,.nav,.menu{position:relative;z-index:2}
 .js [data-lqip] > img.cargada{opacity:1}
 
 
-/* ─── La tarjeta ─────────────────────────────────────────────────── */
-/* Las fotos de la galería y la de "La casa" sí son objetos: se miran
-   de a una, tienen pie y se pueden abrir. Por eso conservan marco,
-   sombra y esquina redonda.
-   El sistema queda en dos registros y no se mezclan: lo estructural
-   (hero, banda, lugar) se disuelve contra el fondo; lo que es pieza
-   suelta va en tarjeta. Antes .media--lugar estaba acá y por eso
-   convivían un borde nítido y una foto que quería ser ambiente. */
-.casa__foto,
-.toma{
-  border-radius:var(--r-foto);
-  border:1px solid var(--borde);
-  box-shadow:
-    0 2px 6px -2px var(--sombra),
-    0 22px 48px -18px var(--sombra);
-  scale:1;
-  animation:flotar 7s ease-in-out infinite;
-  animation-delay:var(--fd,0s);
-  transition:scale .55s var(--ease), box-shadow .55s var(--ease), border-color .55s var(--ease);
-}
-
-.casa__foto:hover,
-.toma:hover{
-  scale:1.02;
-  border-color:var(--borde-vivo);
-  box-shadow:
-    0 4px 12px -2px var(--sombra),
-    0 34px 66px -20px var(--sombra);
-}
-
-/* Flotación: 8px en 7 segundos. Tiene que leerse como respiración,
-   no como rebote — si se nota, está mal calibrada. */
-@keyframes flotar{
-  0%,100%{translate:0 0}
-  50%    {translate:0 -8px}
-}
-
-/* Desfase para que las tomas del carril no suban y bajen en bloque */
-.toma:nth-child(3n+2){--fd:-2.3s}
-.toma:nth-child(3n+3){--fd:-4.6s}
-.casa__foto{--fd:-1.5s}
-.media--lugar{--fd:-3.2s}
-
 /* ══════════════════════════════════════════════════════════════════
    REVELADOS
    ──────────────────────────────────────────────────────────────────
@@ -424,14 +378,81 @@ main,.pie,.nav,.menu{position:relative;z-index:2}
 .js [data-rev]{opacity:0;transform:translate3d(0,28px,0)}
 .js [data-rev].is-on{opacity:1;transform:none}
 
-/* El recorte que descubre la foto desde abajo.
-   OJO con el disparador: un elemento con clip-path a área cero nunca
-   entra en pantalla para IntersectionObserver, así que si se observara
-   a sí mismo se quedaría escondido para siempre. En site.js se observa
-   la SECCIÓN que lo contiene, nunca el elemento recortado. */
-[data-revela]{transition:clip-path 1.5s var(--ease)}
-.js [data-revela]{clip-path:inset(0 0 100% 0)}
-.js [data-revela].is-on{clip-path:inset(0 0 0 0)}
+/* ─── Las fotos: caen y se acomodan ───────────────────────────────
+   Antes esto era un clip-path que descubría la foto desde abajo. Con
+   el marco puesto ya no sirve: clip-path recorta la caja ENTERA, y la
+   sombra vive fuera de la caja. Incluso quieto en inset(0 0 0 0) —el
+   estado final— la sombra queda cortada al ras del canto. Se cambió
+   por una animación de transform, que no recorta nada.
+
+   Y de paso resuelve la trampa vieja: un elemento recortado a área
+   cero nunca entra en pantalla para IntersectionObserver y se quedaba
+   escondido para siempre si se observaba a sí mismo. Con opacity el
+   elemento sigue ocupando su lugar, así que se dispara solo y ya no
+   hace falta observar la sección padre.
+
+   Por qué @keyframes y no una transición: una transición sólo sabe ir
+   de A a B en línea recta. No puede pasarse tres píxeles y volver, que
+   es exactamente lo que hace que se lea como que la pieza se asentó en
+   su sitio y no como que se deslizó hasta ahí. */
+.js [data-entra]{opacity:0}
+/* Van las DOS animaciones en la misma lista, y pueden convivir porque
+   tocan propiedades distintas: `flotar` mueve `translate` y la entrada
+   mueve `transform`. Si la entrada se declarara sola, esta regla le
+   ganaría a la del marco por especificidad y la flotación no volvería
+   a arrancar nunca. */
+.js [data-entra].is-on{
+  opacity:1;
+  animation:flotar 7s ease-in-out var(--fd,0s) infinite,
+            cae 1s var(--ease-asienta) var(--entra-espera,0s) backwards;
+}
+/* backwards y no forwards, a propósito: al terminar, el elemento
+   vuelve a su propia regla (transform:none) en vez de quedar clavado
+   en el último fotograma. Si quedara clavado, el hover no podría
+   volver a tocar transform nunca más. */
+.js [data-entra="izq"].is-on{animation-name:flotar,entra-izq}
+.js [data-entra="der"].is-on{animation-name:flotar,entra-der}
+
+@keyframes cae{
+  0%  {opacity:0; transform:translate3d(0,-58px,0) rotate(-1.1deg) scale(.975)}
+  55% {opacity:1; transform:translate3d(0,8px,0)   rotate(.38deg)  scale(1.006)}
+  78% {           transform:translate3d(0,-3px,0)  rotate(-.13deg) scale(.999)}
+  100%{opacity:1; transform:none}
+}
+@keyframes entra-izq{
+  0%  {opacity:0; transform:translate3d(-70px,-30px,0) rotate(-1.9deg) scale(.972)}
+  55% {opacity:1; transform:translate3d(9px,6px,0)     rotate(.5deg)   scale(1.006)}
+  78% {           transform:translate3d(-3px,-2px,0)   rotate(-.16deg) scale(.999)}
+  100%{opacity:1; transform:none}
+}
+@keyframes entra-der{
+  0%  {opacity:0; transform:translate3d(70px,-30px,0) rotate(1.9deg)  scale(.972)}
+  55% {opacity:1; transform:translate3d(-9px,6px,0)   rotate(-.5deg)  scale(1.006)}
+  78% {           transform:translate3d(3px,-2px,0)   rotate(.16deg)  scale(.999)}
+  100%{opacity:1; transform:none}
+}
+
+/* El carril de la galería entra en abanico: las siete tomas no caen a
+   la vez ni todas desde el mismo lado. Un retardo por posición y tres
+   direcciones alternadas alcanzan; no hace falta tocarlo desde el JS.
+
+   La clase la recibe el CARRIL, no cada toma: las de más a la derecha
+   están fuera del recorte de la pista y nunca se disparan solas. El
+   porqué está explicado en site.js, sección 7.d. */
+.js .galeria__carril.is-on .toma{
+  opacity:1;
+  animation:flotar 7s ease-in-out var(--fd,0s) infinite,
+            cae 1s var(--ease-asienta) var(--entra-espera,0s) backwards;
+}
+.js .galeria__carril.is-on .toma[data-entra="izq"]{animation-name:flotar,entra-izq}
+.js .galeria__carril.is-on .toma[data-entra="der"]{animation-name:flotar,entra-der}
+
+.toma:nth-child(2){--entra-espera:.07s}
+.toma:nth-child(3){--entra-espera:.14s}
+.toma:nth-child(4){--entra-espera:.21s}
+.toma:nth-child(5){--entra-espera:.28s}
+.toma:nth-child(6){--entra-espera:.35s}
+.toma:nth-child(7){--entra-espera:.42s}
 
 /* Títulos por líneas y párrafos por palabras. El overflow del padre
    es la máscara: el hijo entra deslizándose desde abajo. */
@@ -458,9 +479,6 @@ main,.pie,.nav,.menu{position:relative;z-index:2}
 .pal:nth-child(n+9)>span{transition-delay:calc(.045s * 9)}
 .pal:nth-child(n+13)>span{transition-delay:calc(.045s * 13)}
 .pal:nth-child(n+17)>span{transition-delay:calc(.045s * 17)}
-
-/* La foto del lugar ya no es tarjeta, pero sigue respirando */
-.media--lugar{animation:flotar 7s ease-in-out infinite;animation-delay:-3.2s}
 
 /* El bloque de prefers-reduced-motion vive al final de la hoja, junto
    al de print, para tener la última palabra sin recurrir a !important */
@@ -635,14 +653,12 @@ main,.pie,.nav,.menu{position:relative;z-index:2}
 .js .hero__acciones,
 .js .hero__baja{opacity:0;transform:translate3d(0,18px,0)}
 .js .hero__ojo-linea{transform:scaleX(0)}
-.js .media--hero{clip-path:inset(0 0 100% 0)}
 
 .js .hero.entrado .hero__ojo,
 .js .hero.entrado .hero__bajada,
 .js .hero.entrado .hero__acciones,
 .js .hero.entrado .hero__baja{opacity:1;transform:none}
 .js .hero.entrado .hero__ojo-linea{transform:scaleX(1)}
-.js .hero.entrado .media--hero{clip-path:inset(0 0 0 0)}
 
 /* El título del hero trae sus .linea escritas a mano en el HTML y no
    lleva data-lineas, así que nunca pasa por el observador ni recibe
@@ -654,7 +670,6 @@ main,.pie,.nav,.menu{position:relative;z-index:2}
 /* El orden de entrada. Se escalona con delays en vez de una línea de
    tiempo en JS: el navegador lo resuelve solo y no hay que sincronizar
    nada a mano. */
-.js .hero.entrado .media--hero  {transition-delay:0s}
 .js .hero.entrado .hero__ojo    {transition-delay:.45s}
 .js .hero.entrado .hero__ojo-linea{transition-delay:.45s}
 .js .hero.entrado .hero__titulo .linea>span{transition-delay:.55s}
@@ -664,9 +679,14 @@ main,.pie,.nav,.menu{position:relative;z-index:2}
 .js .hero.entrado .hero__acciones{transition-delay:1.05s}
 .js .hero.entrado .hero__baja   {transition-delay:1.25s}
 
+/* La foto ya no llega al canto de la sección: se separa de arriba, de
+   abajo y del borde derecho para que se lea como una pieza apoyada
+   sobre el verde y no como el fondo del hero. Lo que antes hacía la
+   máscara de degradado —que la foto no terminara en un corte recto—
+   ahora lo hace el aire alrededor. */
 .media--hero{
   grid-column:2;grid-row:1;align-self:stretch;
-  transition:clip-path 1.5s var(--ease);
+  margin:clamp(4.5rem,11vh,8rem) var(--margen) clamp(2.5rem,7vh,5rem) 0;
 }
 /* Ken Burns: el zoom lento va en `scale` como propiedad propia, no
    dentro de transform, para no chocar con nada más que toque la foto. */
@@ -679,10 +699,15 @@ main,.pie,.nav,.menu{position:relative;z-index:2}
   .media--hero .media__capa{animation:none;scale:1.04}
 }
 .media--hero .media__capa{object-position:52% 60%}
+/* El velo era una mancha oscura fuerte en el costado izquierdo: existía
+   para que el titular se leyera encima de la foto cuando la foto se
+   disolvía hacia el texto. Con el marco puesto, el titular está en su
+   propia columna y no la pisa nunca, así que esa mancha sólo ensuciaba
+   la foto. Queda una viñeta suave abajo, que es la que le da cuerpo.
+   La versión fuerte sigue existiendo bajo 1024 px, donde el texto SÍ va
+   encima. */
 .media--hero .media__velo{
-  background:
-    radial-gradient(120% 90% at 0% 70%,rgba(11,15,10,.96) 0%,rgba(11,15,10,.55) 32%,rgba(11,15,10,0) 62%),
-    linear-gradient(to top,rgba(11,15,10,.74) 0%,rgba(11,15,10,0) 42%);
+  background:linear-gradient(to top,rgba(11,15,10,.5) 0%,rgba(11,15,10,0) 46%);
 }
 .hero__baja{
   position:absolute;right:var(--margen);bottom:clamp(1.6rem,4vh,2.6rem);z-index:4;
@@ -720,26 +745,41 @@ main,.pie,.nav,.menu{position:relative;z-index:2}
   grid-column:8 / span 5;grid-row:1 / span 2;
   margin-top:clamp(1rem,6vw,5rem);aspect-ratio:678/598;
 }
+/* El pie se apoya en la esquina de la tarjeta, así que sigue su curva:
+   sin esto asoma un ángulo recto por debajo del redondeo del marco. */
 .media--lugar figcaption{
   position:absolute;left:0;bottom:0;z-index:2;max-width:17rem;
   background:var(--bg);color:var(--ink2);
   padding:1rem 1.3rem 1rem 1.1rem;
   font-size:.84rem;line-height:1.45;font-style:italic;font-family:var(--serif);
+  border-top-right-radius:var(--r-foto);
+  border-bottom-left-radius:var(--r-foto);
 }
 
 /* ══════════ 3 · BANDA ══════════ */
+/* La banda dejó de ir a sangre: el relleno de la sección es lo que la
+   convierte en pieza. Sin `overflow:hidden`, que ahora recortaría la
+   sombra contra el canto en móvil, donde el margen es de 1,35 rem y la
+   sombra cae 28 px. */
 .banda{
   position:relative;min-height:clamp(30rem,88vh,50rem);
-  display:grid;align-items:end;overflow:hidden;isolation:isolate;color:#EFE9DC;
+  display:grid;align-items:end;isolation:isolate;color:#EFE9DC;
+  padding:clamp(2.5rem,7vh,5rem) var(--margen);
 }
-.media--banda{grid-area:1/1;height:100%}
+/* stretch y no height:100%: con `align-items:end` en la sección, el
+   100% se resolvía contra la caja de contenido y la fila quedaba 6 px
+   más alta, así que el texto sobresalía por abajo de la tarjeta. */
+.media--banda{grid-area:1/1;align-self:stretch}
 .media--banda .media__capa{object-position:center 42%;filter:var(--grade) brightness(.72) contrast(1.1)}
 .media__velo--banda{
   background:linear-gradient(to top,rgba(11,15,10,.94) 0%,rgba(11,15,10,.3) 45%,rgba(11,15,10,.5) 100%);
 }
+/* El texto vive DENTRO de la tarjeta, así que su relleno se cuenta
+   desde el canto de la foto y no desde el de la pantalla. */
 .banda__type{
-  grid-area:1/1;position:relative;z-index:2;
-  padding:var(--aire) var(--margen) clamp(3rem,7vh,5rem);max-width:54rem;
+  grid-area:1/1;position:relative;z-index:2;align-self:end;
+  padding:var(--aire) clamp(1.6rem,4vw,4rem) clamp(2.4rem,5.5vh,3.8rem);
+  max-width:54rem;
 }
 .banda__cita{
   font-family:var(--serif);font-weight:400;font-style:italic;
@@ -824,6 +864,8 @@ main,.pie,.nav,.menu{position:relative;z-index:2}
   background:var(--oxido);color:#F7F4EE;
   padding:.7rem 1.2rem;
   font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;
+  border-top-right-radius:var(--r-foto);
+  border-bottom-left-radius:var(--r-foto);
 }
 
 .detalles{margin-top:clamp(1.5rem,4vw,3rem)}
@@ -1138,7 +1180,22 @@ main,.pie,.nav,.menu{position:relative;z-index:2}
 @media (max-width:1024px){
   .hero{grid-template-columns:1fr;align-items:end}
   .hero__type{grid-area:1/1;padding-bottom:clamp(5rem,14vh,8rem);max-width:none;z-index:3}
-  .media--hero{grid-area:1/1;grid-column:1;height:100%}
+  /* Acá la foto del hero deja de ser una pieza sobre la página y pasa
+     a ser el fondo del titular: ocupa la sección entera y el texto va
+     encima. Encapsularla no tendría sentido —sería un marco alrededor
+     de toda la pantalla— así que se le saca todo: marco, sombra,
+     margen y flotación. Es la única excepción del sistema, y es por
+     el rol que cumple, no por el tamaño. */
+  .media--hero{
+    grid-area:1/1;grid-column:1;height:100%;
+    margin:0;border:0;border-radius:0;box-shadow:none;
+    animation:none;translate:none;
+    transition:opacity .9s var(--ease-suave);
+  }
+  .media--hero:hover{scale:1;box-shadow:none}
+  /* Sin caída: un fondo a pantalla completa que se descuelga de arriba
+     se lee como un error de carga. Entra con un fundido y nada más. */
+  .js [data-entra].media--hero.is-on{animation:none}
   .media--hero .media__velo{
     background:
       linear-gradient(to top,rgba(11,15,10,.96) 8%,rgba(11,15,10,.55) 45%,rgba(11,15,10,.35) 100%),
@@ -1224,21 +1281,30 @@ main,.pie,.nav,.menu{position:relative;z-index:2}
      no movimiento. Se congela a media deriva para que no salte. */
   .fondo{animation:none;translate:none}
   .media--hero .media__capa{animation:none;scale:1.04}
-  .media--lugar,.casa__foto,.toma{animation:none;translate:none}
-  .media--lugar:hover,.casa__foto:hover,.toma:hover{scale:1}
+  .media--hero,.media--banda,.media--lugar,.casa__foto,.toma{
+    animation:none;translate:none;
+  }
+  .media--hero:hover,.media--banda:hover,.media--lugar:hover,
+  .casa__foto:hover,.toma:hover{scale:1}
   .hero__baja-linea i{animation:none;transform:scaleX(1)}
 
   /* Los revelados dejan de desplazarse, pero siguen apareciendo con un
      fundido: el contenido no aparece de golpe y tampoco se arrastra. */
   .js [data-rev]{transform:none}
   .js .linea>span,.js .pal>span{transform:none}
-  .js [data-revela]{clip-path:none}
+  /* Las fotos no caen ni entran de lado: aparecen con un fundido. La
+     opacidad la sigue manejando .is-on, así que basta con apagar la
+     animación y darle una transición para que no sea un corte seco. */
+  .js [data-entra]{transition:opacity .9s var(--ease-suave)}
+  .js [data-entra].is-on{animation:none}
+  /* misma especificidad que la regla del carril, que es más alta que la
+     de arriba porque la clase la lleva el contenedor y no la toma */
+  .js .galeria__carril.is-on .toma{animation:none}
   .js .hero__ojo,
   .js .hero__bajada,
   .js .hero__acciones,
   .js .hero__baja{transform:none}
   .js .hero__ojo-linea{transform:scaleX(1)}
-  .js .media--hero{clip-path:none}
 }
 
 @media print{

@@ -67,57 +67,18 @@
 
 
   /* ═══════════════════════════════════════════════════════════════
-     1 · TEMAS — el cross-fade entre secciones
-     Las variables están registradas con @property, así que basta con
-     escribirlas en :root y el navegador interpola el color. Aquí sólo
-     decidimos CUÁNDO cambiarlas: cuando una sección cruza la mitad de
-     la pantalla. Se usa IntersectionObserver (no GSAP) para que el
-     tema funcione aunque el CDN esté caído.
+     1 · EL AMBIENTE — un solo verde
+     Antes acá vivían dos temas (bosque y hueso) y un observador que
+     los cruzaba cuando una sección pasaba por el centro de pantalla.
+     Ahora el sitio tiene un solo fondo, así que no hay nada que
+     cambiar en vivo: el color está escrito en el CSS y lo único que
+     queda es teñir la niebla, que es un canvas y no lee CSS.
      ═══════════════════════════════════════════════════════════════ */
-  const TEMAS = {
-    oscuro: { bg:'#0E1310', ink:'#EFE9DC', ink2:'#99A08D', acento:'#D8C9AE',
-              fill:'rgba(239,233,220,.07)', fill2:'rgba(239,233,220,.14)',
-              borde:'rgba(239,233,220,.14)', bordeVivo:'rgba(239,233,220,.30)',
-              sombra:'rgba(0,0,0,.55)', estrella:'#D9A441', fondoAlfa:'0.20',
-              niebla:[[128,146,104],[168,80,58],[96,116,88]], alfa:.55 },
-    claro:  { bg:'#F4F0E6', ink:'#14170F', ink2:'#5C6353', acento:'#7A5433',
-              fill:'rgba(20,23,15,.05)',   fill2:'rgba(20,23,15,.10)',
-              borde:'rgba(20,23,15,.12)',  bordeVivo:'rgba(20,23,15,.26)',
-              sombra:'rgba(20,23,15,.16)', estrella:'#9C6B14', fondoAlfa:'0.05',
-              niebla:[[116,132,100],[168,80,58],[150,138,112]], alfa:.30 }
+  const AMBIENTE = {
+    // los tres verdes/óxido con que se pintan las manchas del canvas
+    niebla: [[128, 146, 104], [168, 80, 58], [96, 116, 88]],
+    alfa: .55
   };
-
-  const raiz = document.documentElement;
-  let temaActual = 'oscuro';
-
-  function aplicarTema(nombre) {
-    if (nombre === temaActual) return;
-    temaActual = nombre;
-    const t = TEMAS[nombre];
-    raiz.style.setProperty('--bg', t.bg);
-    raiz.style.setProperty('--ink', t.ink);
-    raiz.style.setProperty('--ink2', t.ink2);
-    raiz.style.setProperty('--fill', t.fill);
-    raiz.style.setProperty('--fill2', t.fill2);
-    raiz.style.setProperty('--acento', t.acento);
-    raiz.style.setProperty('--borde', t.borde);
-    raiz.style.setProperty('--borde-vivo', t.bordeVivo);
-    raiz.style.setProperty('--sombra', t.sombra);
-    raiz.style.setProperty('--estrella', t.estrella);
-    raiz.style.setProperty('--fondo-alfa', t.fondoAlfa);
-    const meta = $('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', t.bg);
-    niebla.tenirA(t.niebla, t.alfa);   // la niebla acompaña al tema
-  }
-
-  // rootMargin -50%/-50%: la línea de disparo es el centro exacto
-  const obsTema = new IntersectionObserver(entradas => {
-    entradas.forEach(e => {
-      if (e.isIntersecting) aplicarTema(e.target.dataset.tema);
-    });
-  }, { rootMargin: '-50% 0px -50% 0px', threshold: 0 });
-
-  $$('[data-tema]').forEach(s => obsTema.observe(s));
 
 
   /* ═══════════════════════════════════════════════════════════════
@@ -129,7 +90,7 @@
      ═══════════════════════════════════════════════════════════════ */
   const niebla = (function () {
     const cv = $('#niebla');
-    if (!cv) return { tenirA(){}, arrancar(){} };
+    if (!cv) return { arrancar(){} };
 
     const ctx = cv.getContext('2d', { alpha: true });
     const W = 200, H = 120;
@@ -145,15 +106,11 @@
       { x:.42, y:.05, r:.30, fx:.013, fy:.018, fase:2.4, c:1 }
     ];
 
-    let paleta = TEMAS.oscuro.niebla.map(c => c.slice());
-    let destino = paleta.map(c => c.slice());
-    let alfa = TEMAS.oscuro.alfa, alfaDestino = alfa;
+    /* La paleta es fija: con un solo ambiente ya no hay a qué cruzar,
+       así que se fueron el color de destino y el lerp por frame. */
+    const paleta = AMBIENTE.niebla;
+    const alfa = AMBIENTE.alfa;
     let t = 0, ultimo = 0, corriendo = false;
-
-    function tenirA(nueva, a) {
-      destino = nueva.map(c => c.slice());
-      alfaDestino = a;
-    }
 
     function pintar(ahora) {
       if (!corriendo) return;
@@ -163,12 +120,6 @@
       if (ahora - ultimo < 33) return;
       ultimo = ahora;
       t += 0.016;
-
-      // Acercamos la paleta al destino (cross-fade de color con el tema)
-      for (let i = 0; i < paleta.length; i++)
-        for (let k = 0; k < 3; k++)
-          paleta[i][k] += (destino[i][k] - paleta[i][k]) * 0.04;
-      alfa += (alfaDestino - alfa) * 0.04;
 
       ctx.clearRect(0, 0, W, H);
       ctx.globalCompositeOperation = 'source-over';
@@ -199,7 +150,7 @@
       else { corriendo = false; arrancar(); }
     });
 
-    return { tenirA, arrancar };
+    return { arrancar };
   })();
 
   niebla.arrancar();
@@ -314,11 +265,40 @@
        con transition-delay. */
   $$('[data-lineas],[data-split]').forEach(el => revelar(el));
 
-  /* — 7.d Fotos que se descubren desde abajo —
-       El disparador es la sección que las contiene, nunca la figura:
-       con clip-path a área cero la figura no entra jamás en pantalla
-       y se quedaría escondida para siempre. */
-  $$('[data-revela]').forEach(el => revelar(el, el.closest('section')));
+  /* — 7.d Fotos que caen y se acomodan —
+       Antes esto era un clip-path y había que observar la SECCIÓN, no
+       la figura: un elemento recortado a área cero nunca entra en
+       pantalla y no se disparaba solo. Ahora el estado de reposo es
+       opacity:0, así que la figura conserva su tamaño y se observa a
+       sí misma.
+
+       La del hero queda fuera: entra con la coreografía del hero, que
+       arranca recién cuando se va el preloader. Si la observara acá,
+       la foto caería detrás del telón y nadie la vería. */
+  /* Las tomas del carril NO se observan una por una, y el motivo es una
+     trampa del IntersectionObserver que cuesta ver:
+
+     el carril se desplaza en horizontal dentro de .galeria__pista, que
+     tiene overflow-x. Las tres últimas tomas arrancan fuera de esa caja
+     por la derecha, y el observador recorta el área visible contra
+     TODOS los contenedores que recortan en el camino, no sólo contra la
+     ventana. Para él esas tomas tienen área cero, exactamente igual que
+     si estuvieran a diez pantallas más abajo: nunca entran, nunca se
+     revelan, y se quedan en opacity:0 para siempre. Ensanchar el
+     rootMargin no sirve, porque el recorte de la pista sigue ahí.
+
+     Así que el disparador es el carril entero, que sí está a la vista,
+     y las siete entran en abanico con el escalonado que ya define el
+     CSS. Las que están fuera de cuadro terminan su entrada antes de que
+     nadie las arrastre, que es justo lo que se quiere. */
+  const carril = $('.galeria__carril');
+  if (carril) revelar(carril);
+
+  $$('[data-entra]').forEach(el => {
+    if (el.closest('.hero')) return;          // la maneja la entrada del hero
+    if (el.closest('.galeria__carril')) return;
+    revelar(el);
+  });
 
   /* — 7.e Hero: el texto se va antes que la foto —
        Un solo listener de scroll, con el trabajo dentro de un rAF para
@@ -371,6 +351,10 @@
 
   function entrar() {
     if (heroSeccion) heroSeccion.classList.add('entrado');
+    // La foto del hero usa el mismo mecanismo que las demás (is-on),
+    // pero el disparador es esta coreografía y no el observador.
+    const fotoHero = $('.media--hero');
+    if (fotoHero) fotoHero.classList.add('is-on');
     if (!preloader) return;
     preloader.classList.add('fuera');
     // remove() al terminar el fundido; el timeout es por si el

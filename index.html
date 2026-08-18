@@ -56,11 +56,11 @@
 
 <!-- ════════════════════════════════════════════════════════════════
      TELÓN + NIEBLA
-     El color de fondo de toda la página vive en :root (--bg/--ink) y
-     se interpola por CSS gracias a @property. Cada sección declara su
-     tema y un IntersectionObserver cambia las variables: el corte entre
-     claro y oscuro es un cross-fade real, no un salto.
-     El canvas de niebla va encima del telón y debajo del contenido.
+     El fondo es uno solo de arriba a abajo: el verde del bosque, en
+     :root (--bg/--ink). Lo que le da variación no es cambiar de color
+     por sección, sino las dos capas que van detrás del contenido: una
+     foto del campo muy desenfocada que deriva lentísimo, y encima el
+     canvas de niebla.
      ════════════════════════════════════════════════════════════════ -->
 <!-- La estrella se dibuja UNA vez y cada <use> la reaprovecha:
      20 estrellas en la página pesan lo que una. -->
@@ -120,8 +120,8 @@
 
 <main id="top">
 
-<!-- ═══════════ 1 · HERO — oscuro ═══════════ -->
-<section class="hero" id="hero" data-tema="oscuro">
+<!-- ═══════════ 1 · HERO ═══════════ -->
+<section class="hero" id="hero">
 
   <span class="hero__canto" aria-hidden="true">39°22'S · 72°38'O</span>
 
@@ -153,7 +153,7 @@
     </div>
   </div>
 
-  <figure class="media media--hero" data-lqip="cabana-primavera" data-parallax="0.18">
+  <figure class="media media--hero" data-lqip="cabana-primavera" data-entra="cae">
     <img class="media__capa" src="assets/img/cabana-primavera.jpg"
          srcset="assets/img/cabana-primavera-sm.jpg 423w, assets/img/cabana-primavera.jpg 682w"
          sizes="(max-width:1024px) 100vw, 54vw"
@@ -169,8 +169,8 @@
 </section>
 
 
-<!-- ═══════════ 2 · EL LUGAR — claro ═══════════ -->
-<section class="lugar" id="lugar" data-tema="claro">
+<!-- ═══════════ 2 · EL LUGAR ═══════════ -->
+<section class="lugar" id="lugar">
 
   <div class="lugar__cabeza">
     <p class="ojo" data-rev><span class="ojo__num">01</span> El lugar</p>
@@ -194,7 +194,7 @@
     </p>
   </div>
 
-  <figure class="media media--lugar" data-lqip="letrero" data-parallax="0.1" data-revela>
+  <figure class="media media--lugar" data-lqip="letrero" data-entra="der">
     <img class="media__capa" src="assets/img/letrero.jpg"
          srcset="assets/img/letrero-sm.jpg 420w, assets/img/letrero.jpg 678w"
          sizes="(max-width:900px) 88vw, 36vw"
@@ -205,9 +205,9 @@
 </section>
 
 
-<!-- ═══════════ 3 · BANDA A SANGRE — oscuro ═══════════ -->
-<section class="banda" data-tema="oscuro" aria-label="El campo">
-  <figure class="media media--banda" data-lqip="campo-animales">
+<!-- ═══════════ 3 · BANDA A SANGRE ═══════════ -->
+<section class="banda" aria-label="El campo">
+  <figure class="media media--banda" data-lqip="campo-animales" data-entra="cae">
     <img class="media__capa" src="assets/img/campo-animales.jpg"
          srcset="assets/img/campo-animales-sm.jpg 700w, assets/img/campo-animales.jpg 1129w"
          sizes="100vw"
@@ -225,8 +225,8 @@
 </section>
 
 
-<!-- ═══════════ 4 · GALERÍA — claro ═══════════ -->
-<section class="galeria" id="galeria" data-tema="claro">
+<!-- ═══════════ 4 · GALERÍA ═══════════ -->
+<section class="galeria" id="galeria">
 
   <div class="galeria__cabeza">
     <p class="ojo" data-rev><span class="ojo__num">02</span> Galería</p>
@@ -240,7 +240,7 @@
   <div class="galeria__pista" id="galeriaPista">
     <div class="galeria__carril" id="galeriaCarril">
 
-      <figure class="toma toma--alta" data-lqip="altillo" data-full="assets/img/altillo.jpg"
+      <figure class="toma toma--alta" data-lqip="altillo" data-full="assets/img/altillo.jpg" data-entra="cae"
               data-pie="El altillo. El techo baja hasta la cama y la lluvia suena fuerte.">
         <img src="assets/img/altillo.jpg" srcset="assets/img/altillo-sm.jpg 317w, assets/img/altillo.jpg 512w"
              sizes="(max-width:900px) 88vw, 30vw"
@@ -249,7 +249,7 @@
         <figcaption><span>01</span> El altillo</figcaption>
       </figure>
 
-      <figure class="toma toma--cuadro" data-lqip="interior-estar" data-full="assets/img/interior-estar.jpg"
+      <figure class="toma toma--cuadro" data-lqip="interior-estar" data-full="assets/img/interior-estar.jpg" data-entra="der"
               data-pie="El estar, con las vigas a la vista y el sillón de siempre.">
         <img src="assets/img/interior-estar.jpg" srcset="assets/img/interior-estar-sm.jpg 314w, assets/img/interior-estar.jpg 507w"
              sizes="(max-width:900px) 88vw, 26vw"
@@ -258,7 +258,7 @@
         <figcaption><span>02</span> El estar</figcaption>
       </figure>
 
-      <figure class="toma toma--ancha" data-lqip="cabana-primavera" data-full="assets/img/cabana-primavera.jpg"
+      <figure class="toma toma--ancha" data-lqip="cabana-primavera" data-full="assets/img/cabana-primavera.jpg" data-entra="cae"
               data-pie="Primavera. Los rododendros tapan media casa.">
         <img src="assets/img/cabana-primavera.jpg" srcset="assets/img/cabana-primavera-sm.jpg 423w, assets/img/cabana-primavera.jpg 682w"
              sizes="(max-width:900px) 88vw, 34vw"
@@ -267,7 +267,7 @@
         <figcaption><span>03</span> Primavera</figcaption>
       </figure>
 
-      <figure class="toma toma--cuadro" data-lqip="cabana-invierno" data-full="assets/img/cabana-invierno.jpg"
+      <figure class="toma toma--cuadro" data-lqip="cabana-invierno" data-full="assets/img/cabana-invierno.jpg" data-entra="izq"
               data-pie="Invierno. El camino de entrada y los árboles sin hoja.">
         <img src="assets/img/cabana-invierno.jpg" srcset="assets/img/cabana-invierno-sm.jpg 423w, assets/img/cabana-invierno.jpg 683w"
              sizes="(max-width:900px) 88vw, 32vw"
@@ -276,7 +276,7 @@
         <figcaption><span>04</span> Invierno</figcaption>
       </figure>
 
-      <figure class="toma toma--ancha" data-lqip="casa-otono" data-full="assets/img/casa-otono.jpg"
+      <figure class="toma toma--ancha" data-lqip="casa-otono" data-full="assets/img/casa-otono.jpg" data-entra="cae"
               data-pie="La segunda casa, en otoño, con el suelo cubierto de hojas.">
         <img src="assets/img/casa-otono.jpg" srcset="assets/img/casa-otono-sm.jpg 417w, assets/img/casa-otono.jpg 674w"
              sizes="(max-width:900px) 88vw, 34vw"
@@ -285,7 +285,7 @@
         <figcaption><span>05</span> Otoño</figcaption>
       </figure>
 
-      <figure class="toma toma--alta" data-lqip="letrero" data-full="assets/img/letrero.jpg"
+      <figure class="toma toma--alta" data-lqip="letrero" data-full="assets/img/letrero.jpg" data-entra="der"
               data-pie="El acceso, con el letrero pintado a mano.">
         <img src="assets/img/letrero.jpg" srcset="assets/img/letrero-sm.jpg 420w, assets/img/letrero.jpg 678w"
              sizes="(max-width:900px) 88vw, 28vw"
@@ -294,7 +294,7 @@
         <figcaption><span>06</span> La entrada</figcaption>
       </figure>
 
-      <figure class="toma toma--ancha" data-lqip="campo-animales" data-full="assets/img/campo-animales.jpg"
+      <figure class="toma toma--ancha" data-lqip="campo-animales" data-full="assets/img/campo-animales.jpg" data-entra="cae"
               data-pie="El patio a la hora de dar de comer.">
         <img src="assets/img/campo-animales.jpg" srcset="assets/img/campo-animales-sm.jpg 700w, assets/img/campo-animales.jpg 1129w"
              sizes="(max-width:900px) 88vw, 42vw"
@@ -310,11 +310,11 @@
 </section>
 
 
-<!-- ═══════════ 5 · LA CASA — oscuro, foto fijada ═══════════ -->
-<section class="casa" id="casa" data-tema="oscuro">
+<!-- ═══════════ 5 · LA CASA — foto fijada ═══════════ -->
+<section class="casa" id="casa">
 
   <div class="casa__fijo">
-    <figure class="casa__foto" id="casaFoto">
+    <figure class="casa__foto" id="casaFoto" data-entra="izq">
       <!-- Con srcset y el mismo `sizes` que la galería: sin esto bajaban
            siempre la versión completa, duplicando fotos que la galería
            ya había traído en tamaño chico. -->
@@ -384,8 +384,8 @@
 </section>
 
 
-<!-- ═══════════ 6 · UBICACIÓN — claro ═══════════ -->
-<section class="ubicacion" id="ubicacion" data-tema="claro">
+<!-- ═══════════ 6 · UBICACIÓN ═══════════ -->
+<section class="ubicacion" id="ubicacion">
 
   <div class="ubicacion__cabeza">
     <p class="ojo" data-rev><span class="ojo__num">04</span> Cómo llegar</p>
@@ -451,8 +451,8 @@
 </section>
 
 
-<!-- ═══════════ 7 · RESERVA — oscuro ═══════════ -->
-<section class="reserva" id="reservar" data-tema="oscuro">
+<!-- ═══════════ 7 · RESERVA ═══════════ -->
+<section class="reserva" id="reservar">
 
   <div class="reserva__intro">
     <p class="ojo" data-rev><span class="ojo__num">05</span> Reservar</p>
@@ -532,12 +532,12 @@
 </section>
 
 
-<!-- ═══════════ 8 · RESEÑAS — claro ═══════════
+<!-- ═══════════ 8 · RESEÑAS ═══════════
      ⚠ CONTENIDO DE MUESTRA. El texto, los nombres y la nota de 5,0 son
      de relleno para ver el diseño: NO son reseñas reales. Reemplazar
      por las de Airbnb / Booking / Google antes de publicar, y ajustar
      el número de .puntaje__num con el promedio verdadero. -->
-<section class="resenas" data-tema="claro" aria-label="Reseñas">
+<section class="resenas" aria-label="Reseñas">
   <p class="ojo" data-rev><span class="ojo__num">06</span> Quienes vinieron</p>
 
   <div class="puntaje" data-rev>
@@ -622,7 +622,7 @@
 </main>
 
 
-<footer class="pie" data-tema="oscuro">
+<footer class="pie">
   <div class="pie__marca">
     <p class="pie__nombre">Cabaña y Vivero<br><em>Los Avellanos</em></p>
   </div>
