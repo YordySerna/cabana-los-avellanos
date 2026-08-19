@@ -20,7 +20,7 @@
   'use strict';
 
   const CONFIG = {
-    whatsapp: '56954000422',   // ⚠ confirmar antes de publicar
+    whatsapp: '56900000000',   // ⚠ confirmar antes de publicar
     maxHuespedes: 8,
     minNoches: 1
   };
