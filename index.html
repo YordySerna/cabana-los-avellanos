@@ -14,10 +14,19 @@
 <meta property="og:title" content="Cabaña y Vivero Los Avellanos — Loncoche">
 <meta property="og:description" content="Una cabaña de madera y un vivero, en un campo que sigue funcionando.">
 <meta property="og:image" content="assets/img/cabana-primavera.jpg">
+<!-- Politica de seguridad de contenido: el navegador solo puede cargar
+     archivos de este mismo sitio. Sin CDN, sin librerias de terceros, sin
+     rastreadores. Las directivas que exigen cabecera HTTP (frame-ancestors,
+     X-Frame-Options, HSTS) no se declaran aca: GitHub Pages no permite
+     cabeceras. Ver skills/web-blindada/references/csp-en-pages.md -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; media-src 'self'; form-action 'self'; base-uri 'none'; frame-src https://www.google.com https://maps.google.com; object-src 'none'">
+<!-- Al salir del sitio se envia solo el dominio, nunca la pagina exacta. -->
+<meta name="referrer" content="strict-origin-when-cross-origin">
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Karla:ital,wght@0,300..600;1,300..500&display=swap">
+<!-- Fuentes propias: cero peticiones a Google. El preload va solo para la
+     display del titular. -->
+<link rel="preload" href="assets/fuentes/cormorantgaramond-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/fuentes.css">
 
 <link rel="preload" as="image" href="assets/img/cabana-primavera.jpg" fetchpriority="high">
 
@@ -31,12 +40,7 @@
      El temporizador es el seguro contra el otro caso: JS encendido pero
      site.js que no llegó o reventó. A los 2,5 s sin señal de vida se quita
      .js y el contenido aparece igual. Nunca se queda nada invisible. -->
-<script>
-  document.documentElement.classList.add('js');
-  setTimeout(function () {
-    if (!window.__avellanosVivo) document.documentElement.classList.remove('js');
-  }, 2500);
-</script>
+<script src="assets/js/respaldo.js"></script>
 
 <script type="application/ld+json">
 {
@@ -64,7 +68,7 @@
      ════════════════════════════════════════════════════════════════ -->
 <!-- La estrella se dibuja UNA vez y cada <use> la reaprovecha:
      20 estrellas en la página pesan lo que una. -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+<svg width="0" height="0" class="sprite-iconos" aria-hidden="true" focusable="false">
   <symbol id="estrella" viewBox="0 0 24 24">
     <path d="M12 2.6l2.94 5.96 6.58.96-4.76 4.64 1.12 6.55L12 17.62 6.12 20.71l1.12-6.55L2.48 9.52l6.58-.96z"/>
   </symbol>
